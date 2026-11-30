@@ -1274,5 +1274,10 @@
   "inputProxyHostPort": "예: 1.2.3.4:1080",
   "invalidHostPort": "올바른 호스트:포트 형식을 입력하세요",
   "proxyAccount": "프록시 계정",
-  "proxyPassword": "프록시 비밀번호"
+  "proxyPassword": "프록시 비밀번호",
+  "testConnection": "연결 테스트",
+  "testing": "테스트 중...",
+  "firstHopDelay": "1차 노드",
+  "chainHopDelay": "1차→체인",
+  "saveBeforeChainTest": "체인 테스트 전 규칙을 저장하세요"
 }

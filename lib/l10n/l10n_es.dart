@@ -4452,4 +4452,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proxyPassword => 'Contraseña del proxy';
+
+  @override
+  String get testConnection => 'Probar conexión';
+
+  @override
+  String get testing => 'Probando...';
+
+  @override
+  String get firstHopDelay => '1.er salto';
+
+  @override
+  String get chainHopDelay => '1.º → Cadena';
+
+  @override
+  String get saveBeforeChainTest => 'Guarda la regla antes de probar';
 }

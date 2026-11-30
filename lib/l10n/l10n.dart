@@ -7607,6 +7607,16 @@ abstract class AppLocalizations {
   String get proxyAccount;
 
   String get proxyPassword;
+
+  String get testConnection;
+
+  String get testing;
+
+  String get firstHopDelay;
+
+  String get chainHopDelay;
+
+  String get saveBeforeChainTest;
 }
 
 class _AppLocalizationsDelegate

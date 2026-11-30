@@ -1274,5 +1274,10 @@
   "inputProxyHostPort": "例: 1.2.3.4:1080",
   "invalidHostPort": "有効な ホスト:ポート を入力してください",
   "proxyAccount": "プロキシアカウント",
-  "proxyPassword": "プロキシパスワード"
+  "proxyPassword": "プロキシパスワード",
+  "testConnection": "接続テスト",
+  "testing": "テスト中...",
+  "firstHopDelay": "1段目",
+  "chainHopDelay": "1段目→チェーン",
+  "saveBeforeChainTest": "保存後にチェーンをテストしてください"
 }

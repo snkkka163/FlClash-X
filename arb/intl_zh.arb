@@ -1274,5 +1274,10 @@
   "inputProxyHostPort": "例如 1.2.3.4:1080",
   "invalidHostPort": "请输入有效的主机:端口格式",
   "proxyAccount": "代理账号",
-  "proxyPassword": "代理密码"
+  "proxyPassword": "代理密码",
+  "testConnection": "测试连接",
+  "testing": "测试中...",
+  "firstHopDelay": "一级节点",
+  "chainHopDelay": "一级→链式",
+  "saveBeforeChainTest": "请先保存规则再测链式延迟"
 }

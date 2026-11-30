@@ -1274,5 +1274,10 @@
   "inputProxyHostPort": "p. ej. 1.2.3.4:1080",
   "invalidHostPort": "Introduce un host:puerto válido",
   "proxyAccount": "Cuenta del proxy",
-  "proxyPassword": "Contraseña del proxy"
+  "proxyPassword": "Contraseña del proxy",
+  "testConnection": "Probar conexión",
+  "testing": "Probando...",
+  "firstHopDelay": "1.er salto",
+  "chainHopDelay": "1.º → Cadena",
+  "saveBeforeChainTest": "Guarda la regla antes de probar"
 }

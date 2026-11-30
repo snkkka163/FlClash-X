@@ -1460,5 +1460,10 @@
   "inputProxyHostPort": "e.g. 1.2.3.4:1080",
   "invalidHostPort": "Enter a valid host:port",
   "proxyAccount": "Proxy account",
-  "proxyPassword": "Proxy password"
+  "proxyPassword": "Proxy password",
+  "testConnection": "Test connection",
+  "testing": "Testing...",
+  "firstHopDelay": "1st hop",
+  "chainHopDelay": "1st → Chain",
+  "saveBeforeChainTest": "Save rule first to test chain"
 }

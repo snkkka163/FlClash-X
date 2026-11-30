@@ -4402,4 +4402,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get proxyPassword => 'Пароль прокси';
+
+  @override
+  String get testConnection => 'Проверить соединение';
+
+  @override
+  String get testing => 'Проверка...';
+
+  @override
+  String get firstHopDelay => '1-й узел';
+
+  @override
+  String get chainHopDelay => '1-й → Цепочка';
+
+  @override
+  String get saveBeforeChainTest => 'Сначала сохраните правило';
 }

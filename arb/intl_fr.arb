@@ -1274,5 +1274,10 @@
   "inputProxyHostPort": "ex. 1.2.3.4:1080",
   "invalidHostPort": "Saisissez un hôte:port valide",
   "proxyAccount": "Compte proxy",
-  "proxyPassword": "Mot de passe proxy"
+  "proxyPassword": "Mot de passe proxy",
+  "testConnection": "Tester la connexion",
+  "testing": "Test en cours...",
+  "firstHopDelay": "1er saut",
+  "chainHopDelay": "1er → Chaîne",
+  "saveBeforeChainTest": "Enregistrez d’abord la règle"
 }

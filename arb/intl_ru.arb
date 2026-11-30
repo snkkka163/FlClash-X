@@ -1274,5 +1274,10 @@
   "inputProxyHostPort": "напр. 1.2.3.4:1080",
   "invalidHostPort": "Введите корректный формат хост:порт",
   "proxyAccount": "Логин прокси",
-  "proxyPassword": "Пароль прокси"
+  "proxyPassword": "Пароль прокси",
+  "testConnection": "Проверить соединение",
+  "testing": "Проверка...",
+  "firstHopDelay": "1-й узел",
+  "chainHopDelay": "1-й → Цепочка",
+  "saveBeforeChainTest": "Сначала сохраните правило"
 }

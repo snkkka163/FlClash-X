@@ -4405,4 +4405,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proxyPassword => 'Proxy password';
+
+  @override
+  String get testConnection => 'Test connection';
+
+  @override
+  String get testing => 'Testing...';
+
+  @override
+  String get firstHopDelay => '1st hop';
+
+  @override
+  String get chainHopDelay => '1st → Chain';
+
+  @override
+  String get saveBeforeChainTest => 'Save rule first to test chain';
 }

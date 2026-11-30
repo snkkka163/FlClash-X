@@ -4278,4 +4278,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get proxyPassword => '프록시 비밀번호';
+
+  @override
+  String get testConnection => '연결 테스트';
+
+  @override
+  String get testing => '테스트 중...';
+
+  @override
+  String get firstHopDelay => '1차 노드';
+
+  @override
+  String get chainHopDelay => '1차→체인';
+
+  @override
+  String get saveBeforeChainTest => '체인 테스트 전 규칙을 저장하세요';
 }

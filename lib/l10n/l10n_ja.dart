@@ -4200,4 +4200,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get proxyPassword => 'プロキシパスワード';
+
+  @override
+  String get testConnection => '接続テスト';
+
+  @override
+  String get testing => 'テスト中...';
+
+  @override
+  String get firstHopDelay => '1段目';
+
+  @override
+  String get chainHopDelay => '1段目→チェーン';
+
+  @override
+  String get saveBeforeChainTest => '保存後にチェーンをテストしてください';
 }

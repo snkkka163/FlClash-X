@@ -4153,4 +4153,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get proxyPassword => '代理密码';
+
+  @override
+  String get testConnection => '测试连接';
+
+  @override
+  String get testing => '测试中...';
+
+  @override
+  String get firstHopDelay => '一级节点';
+
+  @override
+  String get chainHopDelay => '一级→链式';
+
+  @override
+  String get saveBeforeChainTest => '请先保存规则再测链式延迟';
 }

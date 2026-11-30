@@ -20,7 +20,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
-const _appRuleItemHeight = 98.0;
+const _appRuleItemHeight = 112.0;
 const _customNodeOption = '';
 const _pollOptions = [2, 5, 15, 30, 0];
 const _maxHealthSamples = 10;
@@ -75,6 +75,31 @@ class _NodeHealthTracker {
       samples: list.length,
     );
   }
+}
+
+int? _chainHopDelayMs(int? firstHopMs, int? totalChainMs) {
+  if (totalChainMs == null || totalChainMs <= 0) {
+    return null;
+  }
+  if (firstHopMs == null || firstHopMs <= 0) {
+    return totalChainMs;
+  }
+  final diff = totalChainMs - firstHopMs;
+  return diff > 0 ? diff : 1;
+}
+
+Color _delayTone(BuildContext context, int? delayMs) {
+  final colorScheme = context.colorScheme;
+  if (delayMs == null || delayMs <= 0) {
+    return colorScheme.error;
+  }
+  if (delayMs <= 150) {
+    return colorScheme.success;
+  }
+  if (delayMs <= 350) {
+    return colorScheme.primary;
+  }
+  return colorScheme.warning;
 }
 
 typedef _AppLiveSpeed = ({int downloadSpeed, int uploadSpeed, int connections});
@@ -199,22 +224,30 @@ class _AppRulesViewState extends ConsumerState<AppRulesView> {
       return;
     }
     final rules = ref.read(appRulesProvider);
-    final targets = <String>{
-      for (final rule in rules)
-        if (_isProbeableTarget(rule.effectiveTarget)) rule.effectiveTarget,
-    };
-    if (targets.isEmpty) {
+    final ipTargets = <String>{};
+    final delayTargets = <String>{};
+    for (final rule in rules) {
+      final effective = rule.effectiveTarget;
+      if (_isProbeableTarget(effective)) {
+        ipTargets.add(effective);
+        delayTargets.add(effective);
+      }
+      if (rule.hasValidChain && _isProbeableTarget(rule.target)) {
+        delayTargets.add(rule.target.trim());
+      }
+    }
+    if (delayTargets.isEmpty) {
       return;
     }
     _probingHealth = true;
     try {
-      if (refreshIp) {
-        _ipProbe.refresh(targets);
+      if (refreshIp && ipTargets.isNotEmpty) {
+        _ipProbe.refresh(ipTargets);
       }
       final testUrl = ref.read(patchClashConfigProvider).testUrl;
       final core = ref.read(coreHandlerProvider);
       await Future.wait([
-        for (final target in targets)
+        for (final target in delayTargets)
           _probeSingleDelay(core, target, testUrl),
       ]);
       if (mounted) {
@@ -337,6 +370,9 @@ class _AppRulesViewState extends ConsumerState<AppRulesView> {
     final rule = rules[index];
     final speed = _speedForRule(rule, connections);
     final health = _healthTracker.healthOf(rule.effectiveTarget);
+    final firstHopHealth = rule.hasValidChain
+        ? _healthTracker.healthOf(rule.target.trim())
+        : null;
     return ItemPositionProvider(
       key: ObjectKey(rule),
       position: ItemPosition.get(index, rules.length),
@@ -344,6 +380,7 @@ class _AppRulesViewState extends ConsumerState<AppRulesView> {
         rule: rule,
         speed: speed,
         health: health,
+        firstHopHealth: firstHopHealth,
         onToggle: (value) =>
             ref.read(appRulesProvider.notifier).setEnabled(rule.id, value),
         onEdit: () => _handleAddOrUpdate(rule),
@@ -439,6 +476,7 @@ class _AppRuleItem extends ConsumerWidget {
     required this.rule,
     required this.speed,
     required this.health,
+    required this.firstHopHealth,
     required this.onToggle,
     required this.onEdit,
     required this.onDelete,
@@ -447,20 +485,59 @@ class _AppRuleItem extends ConsumerWidget {
   final AppRule rule;
   final _AppLiveSpeed speed;
   final _NodeHealth? health;
+  final _NodeHealth? firstHopHealth;
   final ValueChanged<bool> onToggle;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
-  Widget _buildStabilityChip(BuildContext context) {
+  List<Widget> _buildLatencyAndStabilityChips(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final colorScheme = context.colorScheme;
     final current = health;
+    if (rule.hasValidChain) {
+      final hop1Ms = firstHopHealth?.latestDelayMs;
+      final totalMs = current?.latestDelayMs;
+      final hop2Ms = _chainHopDelayMs(hop1Ms, totalMs);
+      final hop1Color = hop1Ms == null
+          ? (firstHopHealth == null
+                ? colorScheme.onSurfaceVariant
+                : colorScheme.error)
+          : _delayTone(context, hop1Ms);
+      final hop2Color = hop2Ms == null
+          ? (current == null ? colorScheme.onSurfaceVariant : colorScheme.error)
+          : _delayTone(context, hop2Ms);
+      final hop1Label = hop1Ms != null
+          ? '${appLocalizations.firstHopDelay} ${hop1Ms}ms'
+          : firstHopHealth == null
+          ? '${appLocalizations.firstHopDelay} --'
+          : '${appLocalizations.firstHopDelay} ${appLocalizations.timeout}';
+      final hop2Label = hop2Ms != null
+          ? '${appLocalizations.chainHopDelay} ${hop2Ms}ms'
+          : current == null
+          ? '${appLocalizations.chainHopDelay} --'
+          : '${appLocalizations.chainHopDelay} ${appLocalizations.timeout}';
+      return [
+        TonalChip(
+          label: hop1Label,
+          color: hop1Color.opacity15,
+          foregroundColor: hop1Color,
+        ),
+        TonalChip(
+          label: hop2Label,
+          color: hop2Color.opacity15,
+          foregroundColor: hop2Color,
+        ),
+        if (current != null) _buildStabilityOnlyChip(context, current),
+      ];
+    }
     if (current == null) {
-      return TonalChip(
-        label: '-- ms',
-        color: colorScheme.onSurfaceVariant.opacity15,
-        foregroundColor: colorScheme.onSurfaceVariant,
-      );
+      return [
+        TonalChip(
+          label: '-- ms',
+          color: colorScheme.onSurfaceVariant.opacity15,
+          foregroundColor: colorScheme.onSurfaceVariant,
+        ),
+      ];
     }
     final pct = (current.successRate * 100).round();
     final delayText = current.latestDelayMs != null
@@ -476,6 +553,26 @@ class _AppRuleItem extends ConsumerWidget {
     final label = current.latestDelayMs == null
         ? statusLabel
         : '$delayText · $statusLabel';
+    return [
+      TonalChip(
+        label: label,
+        color: color.opacity15,
+        foregroundColor: color,
+      ),
+    ];
+  }
+
+  Widget _buildStabilityOnlyChip(BuildContext context, _NodeHealth current) {
+    final appLocalizations = context.appLocalizations;
+    final colorScheme = context.colorScheme;
+    final pct = (current.successRate * 100).round();
+    final (label, color) = current.latestDelayMs == null || pct == 0
+        ? (appLocalizations.timeout, colorScheme.error)
+        : current.successRate >= 0.9 && current.jitterMs <= 120
+        ? ('${appLocalizations.stabilityStable} $pct%', colorScheme.success)
+        : current.successRate >= 0.7
+        ? ('${appLocalizations.stabilityGood} $pct%', colorScheme.primary)
+        : ('${appLocalizations.stabilityUnstable} $pct%', colorScheme.warning);
     return TonalChip(
       label: label,
       color: color.opacity15,
@@ -566,7 +663,7 @@ class _AppRuleItem extends ConsumerWidget {
           start: context.listInsets.leading,
           end: context.listInsets.trailing - Switch.edgeInset,
         ),
-        leading: PackageIcon(packageName: rule.iconId, size: 40),
+        leading: PackageIcon(packageName: rule.iconId, size: 44),
         title: Row(
           children: [
             Expanded(
@@ -574,6 +671,7 @@ class _AppRuleItem extends ConsumerWidget {
                 rule.displayName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.body.of(context, emphasized: true),
               ),
             ),
             const SizedBox(width: 8),
@@ -591,6 +689,7 @@ class _AppRuleItem extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const SizedBox(height: 2),
             Row(
               children: [
                 Flexible(
@@ -603,7 +702,7 @@ class _AppRuleItem extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Text(
                   speedText,
                   maxLines: 1,
@@ -616,13 +715,13 @@ class _AppRuleItem extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 spacing: 6,
                 children: [
-                  _buildStabilityChip(context),
+                  ..._buildLatencyAndStabilityChips(context),
                   _buildIpQualityChip(context, ref),
                 ],
               ),
@@ -667,6 +766,13 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
   late bool _chainEnabled;
   late String _chainType;
   bool _attempted = false;
+  bool _testingBase = false;
+  int? _baseTestDelayMs;
+  bool _baseTestFailed = false;
+  bool _testingChain = false;
+  int? _chainHopTestDelayMs;
+  bool _chainTestFailed = false;
+  String? _chainTestNotice;
 
   @override
   void initState() {
@@ -707,6 +813,147 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
     _chainUsernameController.dispose();
     _chainPasswordController.dispose();
     super.dispose();
+  }
+
+  String get _resolvedBaseTarget => _target == _customNodeOption
+      ? _customNodeController.text.trim()
+      : _target;
+
+  bool get _chainConfigMatchesSaved {
+    final saved = widget.rule;
+    if (saved == null || !saved.hasValidChain) {
+      return false;
+    }
+    return saved.target.trim() == _resolvedBaseTarget &&
+        saved.chainType == _chainType &&
+        saved.chainServer.trim() == _chainServerController.text.trim() &&
+        saved.chainUsername.trim() == _chainUsernameController.text.trim() &&
+        saved.chainPassword.trim() == _chainPasswordController.text.trim();
+  }
+
+  Future<void> _handleTestBaseNode() async {
+    final target = _resolvedBaseTarget;
+    if (target.isEmpty || _testingBase) {
+      return;
+    }
+    setState(() {
+      _testingBase = true;
+      _baseTestFailed = false;
+      _baseTestDelayMs = null;
+    });
+    try {
+      final testUrl = ref.read(patchClashConfigProvider).testUrl;
+      final delay = await ref
+          .read(coreHandlerProvider)
+          .testDelay(
+            TestDelayParams(
+              proxyName: target,
+              testUrl: testUrl,
+              timeout: 5000,
+            ),
+          );
+      if (!mounted) {
+        return;
+      }
+      final value = delay.value ?? -1;
+      setState(() {
+        _baseTestDelayMs = value > 0 ? value : null;
+        _baseTestFailed = value <= 0;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _baseTestDelayMs = null;
+          _baseTestFailed = true;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _testingBase = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _handleTestChainNode() async {
+    if (_testingChain) {
+      return;
+    }
+    final appLocalizations = context.appLocalizations;
+    if (parseAppChainServer(_chainServerController.text) == null) {
+      setState(() {
+        _attempted = true;
+        _chainTestNotice = appLocalizations.invalidHostPort;
+      });
+      return;
+    }
+    final saved = widget.rule;
+    if (saved == null || !_chainConfigMatchesSaved) {
+      setState(() {
+        _chainHopTestDelayMs = null;
+        _chainTestFailed = false;
+        _chainTestNotice = appLocalizations.saveBeforeChainTest;
+      });
+      return;
+    }
+    setState(() {
+      _testingChain = true;
+      _chainTestFailed = false;
+      _chainHopTestDelayMs = null;
+      _chainTestNotice = null;
+    });
+    try {
+      final testUrl = ref.read(patchClashConfigProvider).testUrl;
+      final core = ref.read(coreHandlerProvider);
+      final baseTarget = _resolvedBaseTarget;
+      final results = await Future.wait([
+        core.testDelay(
+          TestDelayParams(
+            proxyName: baseTarget,
+            testUrl: testUrl,
+            timeout: 5000,
+          ),
+        ),
+        core.testDelay(
+          TestDelayParams(
+            proxyName: saved.chainProxyName,
+            testUrl: testUrl,
+            timeout: 5000,
+          ),
+        ),
+      ]);
+      if (!mounted) {
+        return;
+      }
+      final hop1 = results[0].value ?? -1;
+      final total = results[1].value ?? -1;
+      final hop2 = _chainHopDelayMs(
+        hop1 > 0 ? hop1 : null,
+        total > 0 ? total : null,
+      );
+      setState(() {
+        if (hop1 > 0) {
+          _baseTestDelayMs = hop1;
+          _baseTestFailed = false;
+        }
+        _chainHopTestDelayMs = hop2;
+        _chainTestFailed = hop2 == null;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _chainHopTestDelayMs = null;
+          _chainTestFailed = true;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _testingChain = false;
+        });
+      }
+    }
   }
 
   static String _defaultTarget(List<Group> groups) {
@@ -887,9 +1134,7 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
       });
       return;
     }
-    final resolvedTarget = _target == _customNodeOption
-        ? _customNodeController.text.trim()
-        : _target;
+    final resolvedTarget = _resolvedBaseTarget;
     final process = _processController.text.trim();
     final name = _nameController.text.trim();
     final existing = widget.rule;
@@ -924,6 +1169,62 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
             chainPassword: chainPassword,
           );
     Navigator.of(context).pop(next);
+  }
+
+  Widget _buildTestRow({
+    required BuildContext context,
+    required String title,
+    required bool testing,
+    required int? delayMs,
+    required bool failed,
+    required String? notice,
+    required String prefix,
+    required VoidCallback onTest,
+  }) {
+    final appLocalizations = context.appLocalizations;
+    final colorScheme = context.colorScheme;
+    Widget? badge;
+    if (testing) {
+      badge = TonalChip(
+        label: appLocalizations.testing,
+        color: colorScheme.primary.opacity15,
+        foregroundColor: colorScheme.primary,
+      );
+    } else if (notice != null) {
+      badge = TonalChip(
+        label: notice,
+        color: colorScheme.warning.opacity15,
+        foregroundColor: colorScheme.warning,
+      );
+    } else if (delayMs != null) {
+      final tone = _delayTone(context, delayMs);
+      badge = TonalChip(
+        label: '$prefix ${delayMs}ms',
+        color: tone.opacity15,
+        foregroundColor: tone,
+      );
+    } else if (failed) {
+      badge = TonalChip(
+        label: appLocalizations.timeout,
+        color: colorScheme.error.opacity15,
+        foregroundColor: colorScheme.error,
+      );
+    }
+    return FormRow(
+      title: title,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          ?badge,
+          TonalButton(
+            size: TonalButtonSize.compact,
+            label: appLocalizations.testConnection,
+            onPressed: testing ? null : onTest,
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -1047,6 +1348,10 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
               onChanged: (value) {
                 setState(() {
                   _target = value;
+                  _baseTestDelayMs = null;
+                  _baseTestFailed = false;
+                  _chainHopTestDelayMs = null;
+                  _chainTestNotice = null;
                 });
               },
             ),
@@ -1072,6 +1377,16 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
                   onFieldSubmitted: (_) => _handleSubmit(),
                 ),
               ),
+            _buildTestRow(
+              context: context,
+              title: appLocalizations.firstHopDelay,
+              testing: _testingBase,
+              delayMs: _baseTestDelayMs,
+              failed: _baseTestFailed,
+              notice: null,
+              prefix: appLocalizations.firstHopDelay,
+              onTest: () => unawaited(_handleTestBaseNode()),
+            ),
           ],
         ),
         generateSection(
@@ -1103,6 +1418,8 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
                 onChanged: (value) {
                   setState(() {
                     _chainType = value;
+                    _chainHopTestDelayMs = null;
+                    _chainTestNotice = null;
                   });
                 },
               ),
@@ -1118,9 +1435,10 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
                     ...TextInputLimits.limit(TextInputLimits.rule),
                   ],
                   onChanged: (_) {
-                    if (_attempted) {
-                      setState(() {});
-                    }
+                    setState(() {
+                      _chainHopTestDelayMs = null;
+                      _chainTestNotice = null;
+                    });
                   },
                   onFieldSubmitted: (_) => _handleSubmit(),
                 ),
@@ -1150,6 +1468,16 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
                   ],
                   onFieldSubmitted: (_) => _handleSubmit(),
                 ),
+              ),
+              _buildTestRow(
+                context: context,
+                title: appLocalizations.chainHopDelay,
+                testing: _testingChain,
+                delayMs: _chainHopTestDelayMs,
+                failed: _chainTestFailed,
+                notice: _chainTestNotice,
+                prefix: appLocalizations.chainHopDelay,
+                onTest: () => unawaited(_handleTestChainNode()),
               ),
             ],
           ],
