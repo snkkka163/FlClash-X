@@ -1235,5 +1235,21 @@
   "selectHttpRequestHint": "リクエスト、レスポンス、所要時間がここに表示されます",
   "httpConditionShows": "{count} 件のリクエストに絞り込みます",
   "httpConditionValuesIn": "現在のリクエストの{field}",
-  "httpConditionTip": "同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。"
+  "httpConditionTip": "同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。",
+  "appRules": "アプリルール",
+  "addAppRule": "アプリルールを追加",
+  "editAppRule": "アプリルールを編集",
+  "appRuleDesc": "オンで設定済みノードを経由、オフで DIRECT に直結します",
+  "appName": "アプリ名",
+  "inputAppName": "表示名（任意）",
+  "matchType": "一致タイプ",
+  "processName": "プロセス名 / パッケージ名",
+  "inputProcessName": "例: Chrome または com.example.app",
+  "inputProcessPath": "例: /Applications/App.app/Contents/MacOS/App",
+  "targetNode": "対象ノード",
+  "selectFromInstalledApps": "インストール済みアプリから選択",
+  "selectFromRecentApps": "最近の接続アプリから選択",
+  "enableAppRule": "ノードルーティングを有効化",
+  "customNode": "カスタムノード",
+  "inputNodeName": "ノードまたはグループ名を入力"
 }

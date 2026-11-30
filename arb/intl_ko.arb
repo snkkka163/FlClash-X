@@ -1235,5 +1235,21 @@
   "selectHttpRequestHint": "요청, 응답, 소요 시간이 여기에 표시됩니다",
   "httpConditionShows": "요청 {count}개로 좁혀집니다",
   "httpConditionValuesIn": "현재 요청의 {field}",
-  "httpConditionTip": "같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다."
+  "httpConditionTip": "같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.",
+  "appRules": "앱 규칙",
+  "addAppRule": "앱 규칙 추가",
+  "editAppRule": "앱 규칙 편집",
+  "appRuleDesc": "켜면 설정된 노드로, 끄면 DIRECT로 직접 연결됩니다",
+  "appName": "앱 이름",
+  "inputAppName": "표시 이름 (선택 사항)",
+  "matchType": "일치 유형",
+  "processName": "프로세스 / 패키지 이름",
+  "inputProcessName": "예: Chrome 또는 com.example.app",
+  "inputProcessPath": "예: /Applications/App.app/Contents/MacOS/App",
+  "targetNode": "대상 노드",
+  "selectFromInstalledApps": "설치된 앱에서 선택",
+  "selectFromRecentApps": "최근 연결 앱에서 선택",
+  "enableAppRule": "노드 라우팅 활성화",
+  "customNode": "사용자 지정 노드",
+  "inputNodeName": "노드 또는 그룹 이름 입력"
 }

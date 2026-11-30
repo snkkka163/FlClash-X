@@ -4036,4 +4036,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同一字段的条件满足其一即可，不同字段的都要满足。';
+
+  @override
+  String get appRules => '应用规则';
+
+  @override
+  String get addAppRule => '添加应用规则';
+
+  @override
+  String get editAppRule => '编辑应用规则';
+
+  @override
+  String get appRuleDesc => '开启时默认走已配置节点，关闭时自动直连 (DIRECT)';
+
+  @override
+  String get appName => '应用名称';
+
+  @override
+  String get inputAppName => '可选显示名称';
+
+  @override
+  String get matchType => '匹配方式';
+
+  @override
+  String get processName => '进程名 / 包名';
+
+  @override
+  String get inputProcessName => '例如 Chrome 或 com.example.app';
+
+  @override
+  String get inputProcessPath => '例如 /Applications/App.app/Contents/MacOS/App';
+
+  @override
+  String get targetNode => '目标节点';
+
+  @override
+  String get selectFromInstalledApps => '从已安装应用选择';
+
+  @override
+  String get selectFromRecentApps => '从近期连接应用选择';
+
+  @override
+  String get enableAppRule => '启用节点路由';
+
+  @override
+  String get customNode => '自定义节点';
+
+  @override
+  String get inputNodeName => '输入节点或策略组名称';
 }

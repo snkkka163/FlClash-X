@@ -4083,4 +4083,52 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。';
+
+  @override
+  String get appRules => 'アプリルール';
+
+  @override
+  String get addAppRule => 'アプリルールを追加';
+
+  @override
+  String get editAppRule => 'アプリルールを編集';
+
+  @override
+  String get appRuleDesc => 'オンで設定済みノードを経由、オフで DIRECT に直結します';
+
+  @override
+  String get appName => 'アプリ名';
+
+  @override
+  String get inputAppName => '表示名（任意）';
+
+  @override
+  String get matchType => '一致タイプ';
+
+  @override
+  String get processName => 'プロセス名 / パッケージ名';
+
+  @override
+  String get inputProcessName => '例: Chrome または com.example.app';
+
+  @override
+  String get inputProcessPath => '例: /Applications/App.app/Contents/MacOS/App';
+
+  @override
+  String get targetNode => '対象ノード';
+
+  @override
+  String get selectFromInstalledApps => 'インストール済みアプリから選択';
+
+  @override
+  String get selectFromRecentApps => '最近の接続アプリから選択';
+
+  @override
+  String get enableAppRule => 'ノードルーティングを有効化';
+
+  @override
+  String get customNode => 'カスタムノード';
+
+  @override
+  String get inputNodeName => 'ノードまたはグループ名を入力';
 }

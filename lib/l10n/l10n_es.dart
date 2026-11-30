@@ -4335,4 +4335,52 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.';
+
+  @override
+  String get appRules => 'Reglas de aplicaciones';
+
+  @override
+  String get addAppRule => 'Añadir regla de aplicación';
+
+  @override
+  String get editAppRule => 'Editar regla de aplicación';
+
+  @override
+  String get appRuleDesc => 'Activada usa el nodo configurado; desactivada usa DIRECT';
+
+  @override
+  String get appName => 'Nombre de la aplicación';
+
+  @override
+  String get inputAppName => 'Nombre visible opcional';
+
+  @override
+  String get matchType => 'Tipo de coincidencia';
+
+  @override
+  String get processName => 'Nombre de proceso / paquete';
+
+  @override
+  String get inputProcessName => 'p. ej. Chrome o com.example.app';
+
+  @override
+  String get inputProcessPath => 'p. ej. /Applications/App.app/Contents/MacOS/App';
+
+  @override
+  String get targetNode => 'Nodo de destino';
+
+  @override
+  String get selectFromInstalledApps => 'Seleccionar aplicación instalada';
+
+  @override
+  String get selectFromRecentApps => 'Seleccionar aplicación reciente';
+
+  @override
+  String get enableAppRule => 'Activar enrutamiento por nodo';
+
+  @override
+  String get customNode => 'Nodo personalizado';
+
+  @override
+  String get inputNodeName => 'Introduce el nombre del nodo o grupo';
 }

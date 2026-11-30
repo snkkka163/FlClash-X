@@ -1421,5 +1421,21 @@
       }
     }
   },
-  "httpConditionTip": "Conditions on one field match any of them, on different fields all."
+  "httpConditionTip": "Conditions on one field match any of them, on different fields all.",
+  "appRules": "App rules",
+  "addAppRule": "Add app rule",
+  "editAppRule": "Edit app rule",
+  "appRuleDesc": "When enabled, routes through the configured node; when off, routes DIRECT",
+  "appName": "App name",
+  "inputAppName": "Optional display name",
+  "matchType": "Match type",
+  "processName": "Process / Package name",
+  "inputProcessName": "e.g. Chrome or com.example.app",
+  "inputProcessPath": "e.g. /Applications/App.app/Contents/MacOS/App",
+  "targetNode": "Target node",
+  "selectFromInstalledApps": "Select installed app",
+  "selectFromRecentApps": "Select recent app",
+  "enableAppRule": "Enable node routing",
+  "customNode": "Custom node",
+  "inputNodeName": "Enter node or group name"
 }

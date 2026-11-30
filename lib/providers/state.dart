@@ -18,6 +18,7 @@ import 'package:path/path.dart' show join;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'app.dart';
+import 'app_rules.dart';
 import 'config.dart';
 import 'core.dart';
 import 'database.dart';

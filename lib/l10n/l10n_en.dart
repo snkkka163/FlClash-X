@@ -4288,4 +4288,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Conditions on one field match any of them, on different fields all.';
+
+  @override
+  String get appRules => 'App rules';
+
+  @override
+  String get addAppRule => 'Add app rule';
+
+  @override
+  String get editAppRule => 'Edit app rule';
+
+  @override
+  String get appRuleDesc => 'When enabled, routes through the configured node; when off, routes DIRECT';
+
+  @override
+  String get appName => 'App name';
+
+  @override
+  String get inputAppName => 'Optional display name';
+
+  @override
+  String get matchType => 'Match type';
+
+  @override
+  String get processName => 'Process / Package name';
+
+  @override
+  String get inputProcessName => 'e.g. Chrome or com.example.app';
+
+  @override
+  String get inputProcessPath => 'e.g. /Applications/App.app/Contents/MacOS/App';
+
+  @override
+  String get targetNode => 'Target node';
+
+  @override
+  String get selectFromInstalledApps => 'Select installed app';
+
+  @override
+  String get selectFromRecentApps => 'Select recent app';
+
+  @override
+  String get enableAppRule => 'Enable node routing';
+
+  @override
+  String get customNode => 'Custom node';
+
+  @override
+  String get inputNodeName => 'Enter node or group name';
 }

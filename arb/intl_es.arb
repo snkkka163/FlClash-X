@@ -1235,5 +1235,21 @@
   "selectHttpRequestHint": "Aquí aparecerán su solicitud, su respuesta y sus tiempos",
   "httpConditionShows": "Solicitudes mostradas: {count}",
   "httpConditionValuesIn": "{field} en la lista",
-  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas."
+  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.",
+  "appRules": "Reglas de aplicaciones",
+  "addAppRule": "Añadir regla de aplicación",
+  "editAppRule": "Editar regla de aplicación",
+  "appRuleDesc": "Activada usa el nodo configurado; desactivada usa DIRECT",
+  "appName": "Nombre de la aplicación",
+  "inputAppName": "Nombre visible opcional",
+  "matchType": "Tipo de coincidencia",
+  "processName": "Nombre de proceso / paquete",
+  "inputProcessName": "p. ej. Chrome o com.example.app",
+  "inputProcessPath": "p. ej. /Applications/App.app/Contents/MacOS/App",
+  "targetNode": "Nodo de destino",
+  "selectFromInstalledApps": "Seleccionar aplicación instalada",
+  "selectFromRecentApps": "Seleccionar aplicación reciente",
+  "enableAppRule": "Activar enrutamiento por nodo",
+  "customNode": "Nodo personalizado",
+  "inputNodeName": "Introduce el nombre del nodo o grupo"
 }

@@ -1235,5 +1235,21 @@
   "selectHttpRequestHint": "Sa requête, sa réponse et ses temps s’affichent ici",
   "httpConditionShows": "Requêtes affichées : {count}",
   "httpConditionValuesIn": "{field} dans la liste",
-  "httpConditionTip": "Les conditions d’un même champ en demandent une seule, celles de champs différents toutes."
+  "httpConditionTip": "Les conditions d’un même champ en demandent une seule, celles de champs différents toutes.",
+  "appRules": "Règles d’applications",
+  "addAppRule": "Ajouter une règle d’application",
+  "editAppRule": "Modifier la règle d’application",
+  "appRuleDesc": "Activée, utilise le nœud configuré ; désactivée, utilise DIRECT",
+  "appName": "Nom de l’application",
+  "inputAppName": "Nom d’affichage facultatif",
+  "matchType": "Type de correspondance",
+  "processName": "Nom du processus / paquet",
+  "inputProcessName": "ex. Chrome ou com.example.app",
+  "inputProcessPath": "ex. /Applications/App.app/Contents/MacOS/App",
+  "targetNode": "Nœud cible",
+  "selectFromInstalledApps": "Choisir une application installée",
+  "selectFromRecentApps": "Choisir une application récente",
+  "enableAppRule": "Activer le routage par nœud",
+  "customNode": "Nœud personnalisé",
+  "inputNodeName": "Saisir le nom du nœud ou du groupe"
 }

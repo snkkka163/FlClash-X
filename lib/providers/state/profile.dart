@@ -119,6 +119,7 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
       ? ref.watch(mitmModulesProvider.future)
       : null;
   List<ProxyGroup> proxyGroups = [];
+  final appClashRules = buildAppClashRules(ref.read(appRulesProvider));
   List<Rule> rules = [];
   List<Rule> addedRules = [];
   List<ClashProvider> clashProviders = [];
@@ -129,7 +130,7 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
   if (profileId != null) {
     if (profileType == ProfileType.custom) {
       final custom = await database.readApart(_customSetupReader(profileId));
-      rules = custom.rules;
+      rules = [...appClashRules, ...custom.rules];
       proxyGroups = custom.proxyGroups;
       clashProviders = custom.clashProviders;
       profileProviders = allProfileProviders;
@@ -139,7 +140,7 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
       final normal = await database.readApart(
         _normalSetupReader(profileId, scriptId),
       );
-      addedRules = normal.addedRules;
+      addedRules = [...appClashRules, ...normal.addedRules];
       script = normal.script;
     }
   }

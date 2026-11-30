@@ -4285,4 +4285,52 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Условия по одному полю объединяются через «или», по разным полям — через «и».';
+
+  @override
+  String get appRules => 'Правила приложений';
+
+  @override
+  String get addAppRule => 'Добавить правило приложения';
+
+  @override
+  String get editAppRule => 'Изменить правило приложения';
+
+  @override
+  String get appRuleDesc => 'Вкл — через выбранный узел; выкл — напрямую (DIRECT)';
+
+  @override
+  String get appName => 'Название приложения';
+
+  @override
+  String get inputAppName => 'Необязательное отображаемое имя';
+
+  @override
+  String get matchType => 'Тип совпадения';
+
+  @override
+  String get processName => 'Имя процесса / пакета';
+
+  @override
+  String get inputProcessName => 'напр. Chrome или com.example.app';
+
+  @override
+  String get inputProcessPath => 'напр. /Applications/App.app/Contents/MacOS/App';
+
+  @override
+  String get targetNode => 'Целевой узел';
+
+  @override
+  String get selectFromInstalledApps => 'Выбрать установленное приложение';
+
+  @override
+  String get selectFromRecentApps => 'Выбрать недавнее приложение';
+
+  @override
+  String get enableAppRule => 'Включить маршрутизацию через узел';
+
+  @override
+  String get customNode => 'Свой узел';
+
+  @override
+  String get inputNodeName => 'Введите имя узла или группы';
 }

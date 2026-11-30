@@ -7529,6 +7529,38 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conditions on one field match any of them, on different fields all.'**
   String get httpConditionTip;
+
+  String get appRules;
+
+  String get addAppRule;
+
+  String get editAppRule;
+
+  String get appRuleDesc;
+
+  String get appName;
+
+  String get inputAppName;
+
+  String get matchType;
+
+  String get processName;
+
+  String get inputProcessName;
+
+  String get inputProcessPath;
+
+  String get targetNode;
+
+  String get selectFromInstalledApps;
+
+  String get selectFromRecentApps;
+
+  String get enableAppRule;
+
+  String get customNode;
+
+  String get inputNodeName;
 }
 
 class _AppLocalizationsDelegate
