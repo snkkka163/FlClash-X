@@ -4336,4 +4336,70 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get browseLocalApp => 'Выбрать локальную программу';
+
+  @override
+  String get pollingPolicy => 'Интервал опроса';
+
+  @override
+  String get pollingOff => 'Пауза (Вручную)';
+
+  @override
+  String get polling2s => 'Каждые 2 с (Быстро)';
+
+  @override
+  String get polling5s => 'Каждые 5 с (Стандарт)';
+
+  @override
+  String get polling15s => 'Каждые 15 с (Баланс)';
+
+  @override
+  String get polling30s => 'Каждые 30 с (Эконом)';
+
+  @override
+  String get stabilityStable => 'Стабильно';
+
+  @override
+  String get stabilityGood => 'Хорошо';
+
+  @override
+  String get stabilityUnstable => 'Нестабильно';
+
+  @override
+  String get ipClean => 'Чистый IP';
+
+  @override
+  String get ipNormal => 'Обычный IP';
+
+  @override
+  String get ipRisky => 'Рискованный IP';
+
+  @override
+  String get ipChecking => 'Проверка IP';
+
+  @override
+  String get chainedProxy => 'Цепочка прокси';
+
+  @override
+  String get enableChainedProxy => 'Включить цепочку прокси';
+
+  @override
+  String get chainedProxyDesc => 'Сначала через целевой узел, затем выход через указанный резидентский прокси';
+
+  @override
+  String get proxyProtocol => 'Протокол';
+
+  @override
+  String get proxyHostPort => 'Хост:Порт';
+
+  @override
+  String get inputProxyHostPort => 'напр. 1.2.3.4:1080';
+
+  @override
+  String get invalidHostPort => 'Введите корректный формат хост:порт';
+
+  @override
+  String get proxyAccount => 'Логин прокси';
+
+  @override
+  String get proxyPassword => 'Пароль прокси';
 }

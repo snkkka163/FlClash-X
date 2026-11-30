@@ -4389,4 +4389,70 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get browseLocalApp => 'Parcourir un programme local';
+
+  @override
+  String get pollingPolicy => 'Politique de sondage';
+
+  @override
+  String get pollingOff => 'En pause (Manuel)';
+
+  @override
+  String get polling2s => 'Toutes les 2 s (Rapide)';
+
+  @override
+  String get polling5s => 'Toutes les 5 s (Standard)';
+
+  @override
+  String get polling15s => 'Toutes les 15 s (Équilibré)';
+
+  @override
+  String get polling30s => 'Toutes les 30 s (Éco)';
+
+  @override
+  String get stabilityStable => 'Stable';
+
+  @override
+  String get stabilityGood => 'Bonne';
+
+  @override
+  String get stabilityUnstable => 'Instable';
+
+  @override
+  String get ipClean => 'IP propre';
+
+  @override
+  String get ipNormal => 'IP normale';
+
+  @override
+  String get ipRisky => 'IP à risque';
+
+  @override
+  String get ipChecking => 'Vérification IP';
+
+  @override
+  String get chainedProxy => 'Proxy chaîné';
+
+  @override
+  String get enableChainedProxy => 'Activer le proxy chaîné';
+
+  @override
+  String get chainedProxyDesc => 'Passe par le nœud cible puis sort via ce proxy résidentiel en amont';
+
+  @override
+  String get proxyProtocol => 'Protocole';
+
+  @override
+  String get proxyHostPort => 'Hôte:Port';
+
+  @override
+  String get inputProxyHostPort => 'ex. 1.2.3.4:1080';
+
+  @override
+  String get invalidHostPort => 'Saisissez un hôte:port valide';
+
+  @override
+  String get proxyAccount => 'Compte proxy';
+
+  @override
+  String get proxyPassword => 'Mot de passe proxy';
 }

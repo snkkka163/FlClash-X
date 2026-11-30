@@ -42,12 +42,6 @@ class Navigation implements NavigationPort {
         builder: (_) => const ProfilesView(),
       ),
       NavigationItem(
-        glyph: AppGlyphs.appsList,
-        label: PageLabel.appRules,
-        builder: (_) => const AppRulesView(),
-        modes: [NavigationItemMode.desktop, NavigationItemMode.more],
-      ),
-      NavigationItem(
         glyph: AppGlyphs.resources,
         label: PageLabel.resources,
         builder: (_) => const ResourcesView(),
@@ -64,6 +58,11 @@ class Navigation implements NavigationPort {
         label: PageLabel.tools,
         builder: (_) => const ToolsView(),
         modes: [NavigationItemMode.desktop, NavigationItemMode.mobile],
+      ),
+      NavigationItem(
+        glyph: AppGlyphs.appsList,
+        label: PageLabel.appRules,
+        builder: (_) => const AppRulesView(),
       ),
     ];
   }

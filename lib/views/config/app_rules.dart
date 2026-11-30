@@ -3,19 +3,81 @@ import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/installed_apps.dart';
+import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/features.dart';
+import 'package:fl_clash/features/ip_quality/labels.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/ip_quality.dart';
+import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/connection/connection_poller.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
-const _appRuleItemHeight = 76.0;
+const _appRuleItemHeight = 98.0;
 const _customNodeOption = '';
+const _pollOptions = [2, 5, 15, 30, 0];
+const _maxHealthSamples = 10;
+
+class _NodeHealth {
+  const _NodeHealth({
+    required this.latestDelayMs,
+    required this.successRate,
+    required this.jitterMs,
+    required this.samples,
+  });
+
+  final int? latestDelayMs;
+  final double successRate;
+  final int jitterMs;
+  final int samples;
+}
+
+class _NodeHealthTracker {
+  final _samples = <String, List<int>>{};
+
+  void record(String target, int delayMs) {
+    final list = _samples.putIfAbsent(target, () => <int>[]);
+    list.add(delayMs);
+    if (list.length > _maxHealthSamples) {
+      list.removeAt(0);
+    }
+  }
+
+  _NodeHealth? healthOf(String target) {
+    final list = _samples[target];
+    if (list == null || list.isEmpty) {
+      return null;
+    }
+    final valid = [for (final d in list) if (d > 0) d];
+    final rate = valid.length / list.length;
+    var jitter = 0;
+    if (valid.length >= 2) {
+      var minVal = valid.first;
+      var maxVal = valid.first;
+      for (final d in valid) {
+        if (d < minVal) minVal = d;
+        if (d > maxVal) maxVal = d;
+      }
+      jitter = maxVal - minVal;
+    }
+    final latest = list.last;
+    return _NodeHealth(
+      latestDelayMs: latest > 0 ? latest : null,
+      successRate: rate,
+      jitterMs: jitter,
+      samples: list.length,
+    );
+  }
+}
+
+typedef _AppLiveSpeed = ({int downloadSpeed, int uploadSpeed, int connections});
 
 class AppRulesView extends ConsumerStatefulWidget {
   const AppRulesView({super.key});
@@ -27,6 +89,188 @@ class AppRulesView extends ConsumerStatefulWidget {
 class _AppRulesViewState extends ConsumerState<AppRulesView> {
   var _query = SearchQuery('');
   final _searchTexts = Expando<String>();
+  final _poller = ConnectionPoller();
+  final _healthTracker = _NodeHealthTracker();
+  final _watchedTargets = <String>{};
+  late final OutboundIpProbe _ipProbe;
+  Timer? _speedTimer;
+  Timer? _healthTimer;
+  int _pollSeconds = 5;
+  bool _probingHealth = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ipProbe = ref.read(outboundIpProbeProvider.notifier);
+    unawaited(_initPolling());
+  }
+
+  Future<void> _initPolling() async {
+    final saved = await preferences.getAppRulePollSeconds();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _pollSeconds = _pollOptions.contains(saved) ? saved : 5;
+    });
+    _syncWatchedTargets(ref.read(appRulesProvider));
+    _restartTimers();
+    unawaited(_pollSpeedOnce());
+    unawaited(_probeNodesHealth());
+  }
+
+  @override
+  void dispose() {
+    _speedTimer?.cancel();
+    _healthTimer?.cancel();
+    for (final target in _watchedTargets) {
+      _ipProbe.unwatch(target);
+    }
+    _watchedTargets.clear();
+    super.dispose();
+  }
+
+  void _syncWatchedTargets(List<AppRule> rules) {
+    final nextTargets = <String>{
+      for (final rule in rules)
+        if (_isProbeableTarget(rule.effectiveTarget)) rule.effectiveTarget,
+    };
+    final toRemove = _watchedTargets.difference(nextTargets);
+    final toAdd = nextTargets.difference(_watchedTargets);
+    for (final target in toRemove) {
+      _ipProbe.unwatch(target);
+    }
+    for (final target in toAdd) {
+      _ipProbe.watch(target);
+    }
+    _watchedTargets
+      ..clear()
+      ..addAll(nextTargets);
+  }
+
+  static bool _isProbeableTarget(String target) {
+    final upper = target.trim().toUpperCase();
+    return upper.isNotEmpty &&
+        upper != 'REJECT' &&
+        upper != 'REJECT-DROP' &&
+        upper != 'PASS';
+  }
+
+  void _restartTimers() {
+    _speedTimer?.cancel();
+    _healthTimer?.cancel();
+    if (_pollSeconds <= 0) {
+      return;
+    }
+    _speedTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => unawaited(_pollSpeedOnce()),
+    );
+    _healthTimer = Timer.periodic(
+      Duration(seconds: _pollSeconds),
+      (_) => unawaited(_probeNodesHealth()),
+    );
+  }
+
+  Future<void> _setPollSeconds(int seconds) async {
+    setState(() {
+      _pollSeconds = seconds;
+    });
+    await preferences.saveAppRulePollSeconds(seconds);
+    _restartTimers();
+    if (seconds > 0) {
+      unawaited(_pollSpeedOnce());
+      unawaited(_probeNodesHealth());
+    }
+  }
+
+  Future<void> _pollSpeedOnce() async {
+    if (!mounted) {
+      return;
+    }
+    await _poller.read(ref, reader: null, mounted: () => mounted);
+  }
+
+  Future<void> _probeNodesHealth({bool refreshIp = false}) async {
+    if (_probingHealth || !mounted) {
+      return;
+    }
+    if (ref.read(coreStatusProvider) != CoreStatus.connected) {
+      return;
+    }
+    final rules = ref.read(appRulesProvider);
+    final targets = <String>{
+      for (final rule in rules)
+        if (_isProbeableTarget(rule.effectiveTarget)) rule.effectiveTarget,
+    };
+    if (targets.isEmpty) {
+      return;
+    }
+    _probingHealth = true;
+    try {
+      if (refreshIp) {
+        _ipProbe.refresh(targets);
+      }
+      final testUrl = ref.read(patchClashConfigProvider).testUrl;
+      final core = ref.read(coreHandlerProvider);
+      await Future.wait([
+        for (final target in targets)
+          _probeSingleDelay(core, target, testUrl),
+      ]);
+      if (mounted) {
+        setState(() {});
+      }
+    } finally {
+      _probingHealth = false;
+    }
+  }
+
+  Future<void> _probeSingleDelay(
+    CoreController core,
+    String target,
+    String testUrl,
+  ) async {
+    try {
+      final delay = await core.testDelay(
+        TestDelayParams(
+          proxyName: target,
+          testUrl: testUrl,
+          timeout: 5000,
+        ),
+      );
+      _healthTracker.record(target, delay.value ?? -1);
+    } catch (_) {
+      _healthTracker.record(target, -1);
+    }
+  }
+
+  _AppLiveSpeed _speedForRule(AppRule rule, List<TrackerInfo> connections) {
+    final targetProc = rule.process.trim().toLowerCase();
+    if (targetProc.isEmpty) {
+      return (downloadSpeed: 0, uploadSpeed: 0, connections: 0);
+    }
+    var down = 0;
+    var up = 0;
+    var count = 0;
+    for (final conn in connections) {
+      if (conn.closedAt != null) {
+        continue;
+      }
+      final proc = conn.metadata.process.trim().toLowerCase();
+      final procPath = conn.metadata.processPath.trim().toLowerCase();
+      final matched = rule.matchType == AppRuleMatchType.processPath
+          ? procPath == targetProc
+          : proc == targetProc ||
+              (procPath.isNotEmpty && p.basename(procPath) == targetProc);
+      if (!matched) {
+        continue;
+      }
+      down += conn.downloadSpeed ?? 0;
+      up += conn.uploadSpeed ?? 0;
+      count++;
+    }
+    return (downloadSpeed: down, uploadSpeed: up, connections: count);
+  }
 
   List<AppRule> _visibleRules(List<AppRule> rules) {
     return rules
@@ -41,9 +285,9 @@ class _AppRulesViewState extends ConsumerState<AppRulesView> {
   }
 
   Future<void> _handleAddOrUpdate([AppRule? rule]) async {
-    final res = await showFormSheet<AppRule>(
-      context: context,
-      builder: (_) => _AppRuleForm(rule: rule),
+    final res = await BaseNavigator.push<AppRule>(
+      context,
+      _AppRuleForm(rule: rule),
     );
     if (res == null || !mounted) {
       return;
@@ -67,6 +311,17 @@ class _AppRulesViewState extends ConsumerState<AppRulesView> {
     ref.read(appRulesProvider.notifier).delete(rule.id);
   }
 
+  String _pollLabel(BuildContext context, int seconds) {
+    final appLocalizations = context.appLocalizations;
+    return switch (seconds) {
+      2 => appLocalizations.polling2s,
+      5 => appLocalizations.polling5s,
+      15 => appLocalizations.polling15s,
+      30 => appLocalizations.polling30s,
+      _ => appLocalizations.pollingOff,
+    };
+  }
+
   EdgeInsets _listPadding(BuildContext context) => EdgeInsets.fromLTRB(
     16,
     context.contentTopPadding,
@@ -74,13 +329,21 @@ class _AppRulesViewState extends ConsumerState<AppRulesView> {
     16 + context.bottomInset,
   );
 
-  Widget _buildRuleItem(List<AppRule> rules, int index) {
+  Widget _buildRuleItem(
+    List<AppRule> rules,
+    int index,
+    List<TrackerInfo> connections,
+  ) {
     final rule = rules[index];
+    final speed = _speedForRule(rule, connections);
+    final health = _healthTracker.healthOf(rule.effectiveTarget);
     return ItemPositionProvider(
       key: ObjectKey(rule),
       position: ItemPosition.get(index, rules.length),
       child: _AppRuleItem(
         rule: rule,
+        speed: speed,
+        health: health,
         onToggle: (value) =>
             ref.read(appRulesProvider.notifier).setEnabled(rule.id, value),
         onEdit: () => _handleAddOrUpdate(rule),
@@ -93,6 +356,8 @@ class _AppRulesViewState extends ConsumerState<AppRulesView> {
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final allRules = ref.watch(appRulesProvider);
+    _syncWatchedTargets(allRules);
+    final connections = ref.watch(requestsProvider).list;
     final rules = _visibleRules(allRules);
     final isSearching = _query.isNotEmpty;
     return Scaffold(
@@ -104,6 +369,28 @@ class _AppRulesViewState extends ConsumerState<AppRulesView> {
           onPressed: _handleAddOrUpdate,
           icon: const GlyphIcon(AppGlyphs.addCircle),
         ),
+      ],
+      iconActions: [
+        IconButtonData(
+          glyph: AppGlyphs.refresh,
+          tooltip: appLocalizations.update,
+          onPressed: () {
+            unawaited(_pollSpeedOnce());
+            unawaited(_probeNodesHealth(refreshIp: true));
+          },
+        ),
+      ],
+      menuItems: [
+        for (final seconds in _pollOptions)
+          PopupMenuItem(
+            glyph: AppGlyphs.clock,
+            label: _pollLabel(context, seconds),
+            checked: _pollSeconds == seconds,
+            section: seconds == _pollOptions.first
+                ? PopupMenuSection(title: appLocalizations.pollingPolicy)
+                : null,
+            onPressed: () => unawaited(_setPollSeconds(seconds)),
+          ),
       ],
       body: NullStatusSwitcher(
         isEmpty: rules.isEmpty,
@@ -117,7 +404,8 @@ class _AppRulesViewState extends ConsumerState<AppRulesView> {
           builder: (context) => isSearching
               ? PrismListView(
                   padding: _listPadding(context),
-                  itemBuilder: (_, index) => _buildRuleItem(rules, index),
+                  itemBuilder: (_, index) =>
+                      _buildRuleItem(rules, index, connections),
                   itemExtent: _appRuleItemHeight,
                   itemCount: rules.length,
                 )
@@ -126,11 +414,11 @@ class _AppRulesViewState extends ConsumerState<AppRulesView> {
                   itemBuilder: (_, index) => ReorderDragStartListener(
                     key: ObjectKey(rules[index]),
                     index: index,
-                    child: _buildRuleItem(rules, index),
+                    child: _buildRuleItem(rules, index, connections),
                   ),
                   proxyDecorator: (child, index, animation) =>
                       commonProxyDecorator(
-                        _buildRuleItem(rules, index),
+                        _buildRuleItem(rules, index, connections),
                         index,
                         animation,
                       ),
@@ -146,26 +434,119 @@ class _AppRulesViewState extends ConsumerState<AppRulesView> {
   }
 }
 
-class _AppRuleItem extends StatelessWidget {
+class _AppRuleItem extends ConsumerWidget {
   const _AppRuleItem({
     required this.rule,
+    required this.speed,
+    required this.health,
     required this.onToggle,
     required this.onEdit,
     required this.onDelete,
   });
 
   final AppRule rule;
+  final _AppLiveSpeed speed;
+  final _NodeHealth? health;
   final ValueChanged<bool> onToggle;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
+  Widget _buildStabilityChip(BuildContext context) {
+    final appLocalizations = context.appLocalizations;
+    final colorScheme = context.colorScheme;
+    final current = health;
+    if (current == null) {
+      return TonalChip(
+        label: '-- ms',
+        color: colorScheme.onSurfaceVariant.opacity15,
+        foregroundColor: colorScheme.onSurfaceVariant,
+      );
+    }
+    final pct = (current.successRate * 100).round();
+    final delayText = current.latestDelayMs != null
+        ? '${current.latestDelayMs}ms'
+        : appLocalizations.timeout;
+    final (statusLabel, color) = current.latestDelayMs == null || pct == 0
+        ? (appLocalizations.timeout, colorScheme.error)
+        : current.successRate >= 0.9 && current.jitterMs <= 120
+        ? ('${appLocalizations.stabilityStable} $pct%', colorScheme.success)
+        : current.successRate >= 0.7
+        ? ('${appLocalizations.stabilityGood} $pct%', colorScheme.primary)
+        : ('${appLocalizations.stabilityUnstable} $pct%', colorScheme.warning);
+    final label = current.latestDelayMs == null
+        ? statusLabel
+        : '$delayText · $statusLabel';
+    return TonalChip(
+      label: label,
+      color: color.opacity15,
+      foregroundColor: color,
+    );
+  }
+
+  Widget _buildIpQualityChip(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final colorScheme = context.colorScheme;
+    final target = rule.effectiveTarget;
+    final probeEntry = ref.watch(
+      outboundIpProbeProvider.select((state) => state.entryOf(target)),
+    );
+    final ipInfo = probeEntry.value;
+    if (ipInfo == null) {
+      final failed = probeEntry.phase == ProbePhase.failed;
+      return TonalChip(
+        label: failed ? 'IP --' : appLocalizations.ipChecking,
+        color: colorScheme.onSurfaceVariant.opacity15,
+        foregroundColor: colorScheme.onSurfaceVariant,
+      );
+    }
+    final qualityState = ref.watch(ipQualityProvider(ipInfo.ip));
+    final quality = qualityState.value;
+    if (quality == null) {
+      return GestureDetector(
+        onTap: () => unawaited(showIpQualitySheet(context, ip: ipInfo.ip)),
+        child: TonalChip(
+          label: qualityState.isLoading
+              ? appLocalizations.ipChecking
+              : ipInfo.ip,
+          color: colorScheme.onSurfaceVariant.opacity15,
+          foregroundColor: colorScheme.onSurfaceVariant,
+        ),
+      );
+    }
+    final level = quality.level;
+    final (label, color) = switch (level) {
+      IpQualityLevel.good => (
+        '${appLocalizations.ipClean} · ${quality.type.label(context)}',
+        colorScheme.success,
+      ),
+      IpQualityLevel.normal => (
+        '${appLocalizations.ipNormal} · ${quality.type.label(context)}',
+        colorScheme.primary,
+      ),
+      IpQualityLevel.risky => (
+        appLocalizations.ipRisky,
+        colorScheme.error,
+      ),
+    };
+    return GestureDetector(
+      onTap: () => unawaited(showIpQualitySheet(context, ip: ipInfo.ip)),
+      child: TonalChip(
+        label: label,
+        color: color.opacity15,
+        foregroundColor: color,
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final colorScheme = context.colorScheme;
     final effectiveTarget = rule.effectiveTarget;
     final isDirect = effectiveTarget.toUpperCase() == RuleTarget.DIRECT.value;
     final chipColor = isDirect ? colorScheme.success : colorScheme.primary;
+    final speedText =
+        '↓ ${speed.downloadSpeed.shortTraffic.show}/s  ↑ ${speed.uploadSpeed.shortTraffic.show}/s';
     return ContextMenuRegion(
       menuItems: [
         PopupMenuItem(
@@ -197,22 +578,56 @@ class _AppRuleItem extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 140),
+              constraints: const BoxConstraints(maxWidth: 240),
               child: TonalChip(
-                label: effectiveTarget,
+                label: rule.effectiveTargetLabel,
                 color: chipColor.opacity15,
                 foregroundColor: chipColor,
               ),
             ),
           ],
         ),
-        subtitle: TooltipText(
-          text: Text(
-            rule.process,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.listCaptionStyle.toJetBrainsMono,
-          ),
+        subtitle: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Flexible(
+                  child: TooltipText(
+                    text: Text(
+                      rule.process,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.listCaptionStyle.toJetBrainsMono,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  speedText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.listCaptionStyle.toJetBrainsMono.copyWith(
+                    color: speed.connections > 0
+                        ? colorScheme.primary
+                        : colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                spacing: 6,
+                children: [
+                  _buildStabilityChip(context),
+                  _buildIpQualityChip(context, ref),
+                ],
+              ),
+            ),
+          ],
         ),
         trailing: Switch(value: rule.enabled, onChanged: onToggle),
         onPressed: onEdit,
@@ -221,7 +636,7 @@ class _AppRuleItem extends StatelessWidget {
   }
 }
 
-enum _AppRuleField { process, customNode }
+enum _AppRuleField { process, customNode, chainServer }
 
 typedef _RecentApp = ({
   String label,
@@ -242,10 +657,15 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
   late final TextEditingController _nameController;
   late final TextEditingController _processController;
   late final TextEditingController _customNodeController;
+  late final TextEditingController _chainServerController;
+  late final TextEditingController _chainUsernameController;
+  late final TextEditingController _chainPasswordController;
   late AppRuleMatchType _matchType;
   late String _target;
   late String _iconPath;
   late bool _enabled;
+  late bool _chainEnabled;
+  late String _chainType;
   bool _attempted = false;
 
   @override
@@ -261,10 +681,21 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
     _customNodeController = TextEditingController(
       text: isKnown ? '' : initialTarget,
     );
+    _chainServerController = TextEditingController(
+      text: rule?.chainServer ?? '',
+    );
+    _chainUsernameController = TextEditingController(
+      text: rule?.chainUsername ?? '',
+    );
+    _chainPasswordController = TextEditingController(
+      text: rule?.chainPassword ?? '',
+    );
     _matchType = rule?.matchType ?? AppRuleMatchType.processName;
     _target = isKnown ? initialTarget : _customNodeOption;
     _iconPath = rule?.iconPath ?? '';
     _enabled = rule?.enabled ?? true;
+    _chainEnabled = rule?.chainEnabled ?? false;
+    _chainType = rule?.chainType == 'http' ? 'http' : 'socks5';
   }
 
   @override
@@ -272,6 +703,9 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
     _nameController.dispose();
     _processController.dispose();
     _customNodeController.dispose();
+    _chainServerController.dispose();
+    _chainUsernameController.dispose();
+    _chainPasswordController.dispose();
     super.dispose();
   }
 
@@ -436,6 +870,13 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
         message: appLocalizations.emptyTip(appLocalizations.targetNode),
       );
     }
+    if (_chainEnabled &&
+        parseAppChainServer(_chainServerController.text) == null) {
+      return (
+        field: _AppRuleField.chainServer,
+        message: appLocalizations.invalidHostPort,
+      );
+    }
     return null;
   }
 
@@ -452,6 +893,9 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
     final process = _processController.text.trim();
     final name = _nameController.text.trim();
     final existing = widget.rule;
+    final chainServer = _chainServerController.text.trim();
+    final chainUsername = _chainUsernameController.text.trim();
+    final chainPassword = _chainPasswordController.text.trim();
     final next = existing == null
         ? AppRule.create(
             name: name,
@@ -460,6 +904,11 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
             matchType: _matchType,
             target: resolvedTarget,
             enabled: _enabled,
+            chainEnabled: _chainEnabled,
+            chainType: _chainType,
+            chainServer: chainServer,
+            chainUsername: chainUsername,
+            chainPassword: chainPassword,
           )
         : existing.copyWith(
             name: name,
@@ -468,6 +917,11 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
             matchType: _matchType,
             target: resolvedTarget,
             enabled: _enabled,
+            chainEnabled: _chainEnabled,
+            chainType: _chainType,
+            chainServer: chainServer,
+            chainUsername: chainUsername,
+            chainPassword: chainPassword,
           );
     Navigator.of(context).pop(next);
   }
@@ -618,6 +1072,86 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
                   onFieldSubmitted: (_) => _handleSubmit(),
                 ),
               ),
+          ],
+        ),
+        generateSection(
+          title: appLocalizations.chainedProxy,
+          footer: appLocalizations.chainedProxyDesc,
+          items: [
+            FormRow(
+              title: appLocalizations.enableChainedProxy,
+              onPressed: () {
+                setState(() {
+                  _chainEnabled = !_chainEnabled;
+                });
+              },
+              trailing: Switch(
+                value: _chainEnabled,
+                onChanged: (value) {
+                  setState(() {
+                    _chainEnabled = value;
+                  });
+                },
+              ),
+            ),
+            if (_chainEnabled) ...[
+              ListItem<String>.options(
+                title: Text(appLocalizations.proxyProtocol),
+                options: const ['socks5', 'http'],
+                value: _chainType,
+                textBuilder: (value) => value.toUpperCase(),
+                onChanged: (value) {
+                  setState(() {
+                    _chainType = value;
+                  });
+                },
+              ),
+              FormRow(
+                title: appLocalizations.proxyHostPort,
+                invalid: issue?.field == _AppRuleField.chainServer,
+                trailing: FormRowTextField(
+                  controller: _chainServerController,
+                  hintText: appLocalizations.inputProxyHostPort,
+                  autocorrect: false,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.singleLineFormatter,
+                    ...TextInputLimits.limit(TextInputLimits.rule),
+                  ],
+                  onChanged: (_) {
+                    if (_attempted) {
+                      setState(() {});
+                    }
+                  },
+                  onFieldSubmitted: (_) => _handleSubmit(),
+                ),
+              ),
+              FormRow(
+                title: appLocalizations.proxyAccount,
+                trailing: FormRowTextField(
+                  controller: _chainUsernameController,
+                  hintText: appLocalizations.optional,
+                  autocorrect: false,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.singleLineFormatter,
+                    ...TextInputLimits.limit(TextInputLimits.name),
+                  ],
+                  onFieldSubmitted: (_) => _handleSubmit(),
+                ),
+              ),
+              FormRow(
+                title: appLocalizations.proxyPassword,
+                trailing: FormRowTextField(
+                  controller: _chainPasswordController,
+                  hintText: appLocalizations.optional,
+                  autocorrect: false,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.singleLineFormatter,
+                    ...TextInputLimits.limit(TextInputLimits.name),
+                  ],
+                  onFieldSubmitted: (_) => _handleSubmit(),
+                ),
+              ),
+            ],
           ],
         ),
       ],

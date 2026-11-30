@@ -4212,4 +4212,70 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get browseLocalApp => '로컬 프로그램 찾아보기';
+
+  @override
+  String get pollingPolicy => '폴링 정책';
+
+  @override
+  String get pollingOff => '일시정지(수동)';
+
+  @override
+  String get polling2s => '2초마다(빠름)';
+
+  @override
+  String get polling5s => '5초마다(표준)';
+
+  @override
+  String get polling15s => '15초마다(균형)';
+
+  @override
+  String get polling30s => '30초마다(절전)';
+
+  @override
+  String get stabilityStable => '안정';
+
+  @override
+  String get stabilityGood => '양호';
+
+  @override
+  String get stabilityUnstable => '불안정';
+
+  @override
+  String get ipClean => '깨끗한 IP';
+
+  @override
+  String get ipNormal => '보통 IP';
+
+  @override
+  String get ipRisky => '위험 IP';
+
+  @override
+  String get ipChecking => 'IP 확인 중';
+
+  @override
+  String get chainedProxy => '체인 프록시';
+
+  @override
+  String get enableChainedProxy => '체인 프록시 사용';
+
+  @override
+  String get chainedProxyDesc => '대상 노드를 거쳐 이 상위 주거용 IP 프록시로 출구 연결합니다';
+
+  @override
+  String get proxyProtocol => '프록시 프로토콜';
+
+  @override
+  String get proxyHostPort => '호스트:포트';
+
+  @override
+  String get inputProxyHostPort => '예: 1.2.3.4:1080';
+
+  @override
+  String get invalidHostPort => '올바른 호스트:포트 형식을 입력하세요';
+
+  @override
+  String get proxyAccount => '프록시 계정';
+
+  @override
+  String get proxyPassword => '프록시 비밀번호';
 }

@@ -4087,4 +4087,70 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get browseLocalApp => '浏览本地程序 (.exe)';
+
+  @override
+  String get pollingPolicy => '轮询策略';
+
+  @override
+  String get pollingOff => '暂停轮询（仅手动）';
+
+  @override
+  String get polling2s => '每 2 秒（高频）';
+
+  @override
+  String get polling5s => '每 5 秒（标准）';
+
+  @override
+  String get polling15s => '每 15 秒（均衡）';
+
+  @override
+  String get polling30s => '每 30 秒（省电）';
+
+  @override
+  String get stabilityStable => '稳定';
+
+  @override
+  String get stabilityGood => '良好';
+
+  @override
+  String get stabilityUnstable => '波动';
+
+  @override
+  String get ipClean => 'IP 干净';
+
+  @override
+  String get ipNormal => 'IP 一般';
+
+  @override
+  String get ipRisky => 'IP 有风险';
+
+  @override
+  String get ipChecking => 'IP 检测中';
+
+  @override
+  String get chainedProxy => '链式代理';
+
+  @override
+  String get enableChainedProxy => '开启链式代理';
+
+  @override
+  String get chainedProxyDesc => '先经上方目标节点中转，再通过此处配置的住宅 IP 上层代理出口访问';
+
+  @override
+  String get proxyProtocol => '代理协议';
+
+  @override
+  String get proxyHostPort => '主机:端口';
+
+  @override
+  String get inputProxyHostPort => '例如 1.2.3.4:1080';
+
+  @override
+  String get invalidHostPort => '请输入有效的主机:端口格式';
+
+  @override
+  String get proxyAccount => '代理账号';
+
+  @override
+  String get proxyPassword => '代理密码';
 }

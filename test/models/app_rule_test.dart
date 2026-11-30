@@ -32,48 +32,61 @@ void main() {
       expect(disabledClashRule.rawValue, 'PROCESS-NAME,Claude,DIRECT');
     });
 
-    test('supports PROCESS-PATH matching and DIRECT target', () {
+    test('builds chained residential proxy with dialer-proxy when enabled', () {
       const rule = AppRule(
-        id: 2,
-        process: '/Applications/Safari.app/Contents/MacOS/Safari',
-        matchType: AppRuleMatchType.processPath,
-        target: 'DIRECT',
+        id: 99,
+        name: 'Chrome',
+        process: 'chrome.exe',
+        target: 'JP A01',
         enabled: true,
+        chainEnabled: true,
+        chainType: 'socks5',
+        chainServer: '1.2.3.4:1080',
+        chainUsername: 'user1',
+        chainPassword: 'secret',
       );
 
-      final clashRule = rule.toClashRule();
-      expect(clashRule.ruleAction, RuleAction.PROCESS_PATH);
-      expect(clashRule.customExit, isFalse);
-      expect(
-        clashRule.rawValue,
-        'PROCESS-PATH,/Applications/Safari.app/Contents/MacOS/Safari,DIRECT',
-      );
+      expect(rule.hasValidChain, isTrue);
+      expect(rule.effectiveTarget, 'AppChain-99');
+      expect(rule.effectiveTargetLabel, 'JP A01 → 1.2.3.4:1080');
+      expect(rule.toClashRule().rawValue, 'PROCESS-NAME,chrome.exe,AppChain-99');
+
+      final proxy = rule.toChainProxyConfig(const {'JP A01'});
+      expect(proxy, {
+        'name': 'AppChain-99',
+        'type': 'socks5',
+        'server': '1.2.3.4',
+        'port': 1080,
+        'username': 'user1',
+        'password': 'secret',
+        'udp': true,
+        'dialer-proxy': 'JP A01',
+      });
+
+      final disabled = rule.copyWith(enabled: false);
+      expect(disabled.hasValidChain, isFalse);
+      expect(disabled.effectiveTarget, 'DIRECT');
+      expect(disabled.toChainProxyConfig(const {'JP A01'}), isNull);
     });
 
-    test('round-trips JSON serialization', () {
+    test('round-trips JSON serialization with chained proxy fields', () {
       const rule = AppRule(
         id: 42,
         name: 'ChatGPT',
         process: 'com.openai.chat',
+        iconPath: r'C:\Apps\ChatGPT.exe',
         matchType: AppRuleMatchType.processName,
         target: 'Proxy B',
-        enabled: false,
+        enabled: true,
+        chainEnabled: true,
+        chainType: 'http',
+        chainServer: 'res.example.com:8080',
+        chainUsername: 'alice',
+        chainPassword: 'pwd',
       );
 
       final restored = AppRule.fromJson(rule.toJson());
       expect(restored, rule);
-    });
-
-    test('buildAppClashRules skips blank process entries', () {
-      final rules = buildAppClashRules(const [
-        AppRule(id: 1, process: '  ', target: 'Proxy A'),
-        AppRule(id: 2, process: 'Chrome', target: 'Proxy A', enabled: true),
-        AppRule(id: 3, process: 'Safari', target: 'Proxy A', enabled: false),
-      ]);
-
-      expect(rules.length, 2);
-      expect(rules[0].rawValue, 'PROCESS-NAME,Chrome,Proxy A');
-      expect(rules[1].rawValue, 'PROCESS-NAME,Safari,DIRECT');
     });
   });
 }

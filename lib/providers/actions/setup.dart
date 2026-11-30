@@ -593,7 +593,9 @@ class SetupAction extends _$SetupAction {
     final isCustom = setupState.profileType == ProfileType.custom;
     final scriptContent = isCustom ? null : await setupState.script?.content;
     final hasScript = scriptContent?.isNotEmpty == true;
-    final profileBase = !isCustom && !hasScript
+    final appRules = ref.read(appRulesProvider);
+    final hasAppChainProxies = appRules.any((rule) => rule.hasValidChain);
+    final profileBase = !isCustom && !hasScript && !hasAppChainProxies
         ? await _core.getProfileBase(profileId)
         : null;
     Map<String, dynamic> rawConfig = isCustom
@@ -609,6 +611,19 @@ class SetupAction extends _$SetupAction {
     final rules = isCustom ? setupState.rules : <Rule>[];
     if (hasScript) {
       rawConfig = await handleEvaluate(scriptContent!, rawConfig);
+    }
+    if (hasAppChainProxies) {
+      final availableOutbounds = outboundNamesOf(rawConfig);
+      final chainProxies = buildAppChainProxies(appRules, availableOutbounds);
+      if (chainProxies.isNotEmpty) {
+        final existingProxies = rawConfig['proxies'] is List
+            ? List<dynamic>.from(rawConfig['proxies'] as List)
+            : <dynamic>[];
+        rawConfig = {
+          ...rawConfig,
+          'proxies': [...existingProxies, ...chainProxies],
+        };
+      }
     }
     final directory = await appPath.profilesPath;
     final hasCustomExit =

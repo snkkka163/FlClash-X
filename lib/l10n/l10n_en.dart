@@ -4339,4 +4339,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get browseLocalApp => 'Browse local executable';
+
+  @override
+  String get pollingPolicy => 'Polling policy';
+
+  @override
+  String get pollingOff => 'Paused (Manual)';
+
+  @override
+  String get polling2s => 'Every 2s (Fast)';
+
+  @override
+  String get polling5s => 'Every 5s (Standard)';
+
+  @override
+  String get polling15s => 'Every 15s (Balanced)';
+
+  @override
+  String get polling30s => 'Every 30s (Power save)';
+
+  @override
+  String get stabilityStable => 'Stable';
+
+  @override
+  String get stabilityGood => 'Good';
+
+  @override
+  String get stabilityUnstable => 'Unstable';
+
+  @override
+  String get ipClean => 'Clean IP';
+
+  @override
+  String get ipNormal => 'Normal IP';
+
+  @override
+  String get ipRisky => 'Risky IP';
+
+  @override
+  String get ipChecking => 'Checking IP';
+
+  @override
+  String get chainedProxy => 'Chained proxy';
+
+  @override
+  String get enableChainedProxy => 'Enable chained proxy';
+
+  @override
+  String get chainedProxyDesc => 'Route through the target node first, then exit via this upstream residential proxy';
+
+  @override
+  String get proxyProtocol => 'Proxy protocol';
+
+  @override
+  String get proxyHostPort => 'Host:Port';
+
+  @override
+  String get inputProxyHostPort => 'e.g. 1.2.3.4:1080';
+
+  @override
+  String get invalidHostPort => 'Enter a valid host:port';
+
+  @override
+  String get proxyAccount => 'Proxy account';
+
+  @override
+  String get proxyPassword => 'Proxy password';
 }

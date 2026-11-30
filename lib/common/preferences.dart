@@ -212,6 +212,16 @@ class Preferences {
     );
   }
 
+  Future<int> getAppRulePollSeconds() async {
+    final sharedPreferencesIns = await _store.value;
+    return sharedPreferencesIns?.getInt(appRulePollSecondsKey) ?? 5;
+  }
+
+  Future<void> saveAppRulePollSeconds(int seconds) async {
+    final sharedPreferencesIns = await _store.value;
+    await sharedPreferencesIns?.setInt(appRulePollSecondsKey, seconds);
+  }
+
   Future<void> clearPreferences() async {
     final sharedPreferencesIns = await _store.value;
     await sharedPreferencesIns?.clear();

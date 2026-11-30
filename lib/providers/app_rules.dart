@@ -77,3 +77,12 @@ List<Rule> buildAppClashRules(Iterable<AppRule> appRules) => [
   for (final rule in appRules)
     if (rule.process.trim().isNotEmpty) rule.toClashRule(),
 ];
+
+List<Map<String, dynamic>> buildAppChainProxies(
+  Iterable<AppRule> appRules,
+  Set<String> availableOutbounds,
+) => [
+  for (final rule in appRules)
+    if (rule.process.trim().isNotEmpty)
+      if (rule.toChainProxyConfig(availableOutbounds) case final proxy?) proxy,
+];

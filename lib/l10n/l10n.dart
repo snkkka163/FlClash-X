@@ -7563,6 +7563,50 @@ abstract class AppLocalizations {
   String get inputNodeName;
 
   String get browseLocalApp;
+
+  String get pollingPolicy;
+
+  String get pollingOff;
+
+  String get polling2s;
+
+  String get polling5s;
+
+  String get polling15s;
+
+  String get polling30s;
+
+  String get stabilityStable;
+
+  String get stabilityGood;
+
+  String get stabilityUnstable;
+
+  String get ipClean;
+
+  String get ipNormal;
+
+  String get ipRisky;
+
+  String get ipChecking;
+
+  String get chainedProxy;
+
+  String get enableChainedProxy;
+
+  String get chainedProxyDesc;
+
+  String get proxyProtocol;
+
+  String get proxyHostPort;
+
+  String get inputProxyHostPort;
+
+  String get invalidHostPort;
+
+  String get proxyAccount;
+
+  String get proxyPassword;
 }
 
 class _AppLocalizationsDelegate

@@ -20,6 +20,35 @@ enum AppRuleMatchType {
   }
 }
 
+({String host, int port})? parseAppChainServer(String value) {
+  final trimmed = value.trim();
+  if (trimmed.isEmpty) {
+    return null;
+  }
+  String host;
+  String portRaw;
+  if (trimmed.startsWith('[')) {
+    final end = trimmed.indexOf(']:');
+    if (end <= 1) {
+      return null;
+    }
+    host = trimmed.substring(1, end).trim();
+    portRaw = trimmed.substring(end + 2).trim();
+  } else {
+    final sep = trimmed.lastIndexOf(':');
+    if (sep <= 0 || sep == trimmed.length - 1) {
+      return null;
+    }
+    host = trimmed.substring(0, sep).trim();
+    portRaw = trimmed.substring(sep + 1).trim();
+  }
+  final port = int.tryParse(portRaw);
+  if (host.isEmpty || port == null || port <= 0 || port > 65535) {
+    return null;
+  }
+  return (host: host, port: port);
+}
+
 class AppRule {
   final int id;
   final String name;
@@ -28,6 +57,11 @@ class AppRule {
   final AppRuleMatchType matchType;
   final String target;
   final bool enabled;
+  final bool chainEnabled;
+  final String chainType;
+  final String chainServer;
+  final String chainUsername;
+  final String chainPassword;
 
   const AppRule({
     required this.id,
@@ -37,6 +71,11 @@ class AppRule {
     this.matchType = AppRuleMatchType.processName,
     required this.target,
     this.enabled = true,
+    this.chainEnabled = false,
+    this.chainType = 'socks5',
+    this.chainServer = '',
+    this.chainUsername = '',
+    this.chainPassword = '',
   });
 
   factory AppRule.create({
@@ -46,6 +85,11 @@ class AppRule {
     AppRuleMatchType matchType = AppRuleMatchType.processName,
     required String target,
     bool enabled = true,
+    bool chainEnabled = false,
+    String chainType = 'socks5',
+    String chainServer = '',
+    String chainUsername = '',
+    String chainPassword = '',
   }) {
     return AppRule(
       id: snowflake.id,
@@ -55,6 +99,11 @@ class AppRule {
       matchType: matchType,
       target: target,
       enabled: enabled,
+      chainEnabled: chainEnabled,
+      chainType: chainType,
+      chainServer: chainServer,
+      chainUsername: chainUsername,
+      chainPassword: chainPassword,
     );
   }
 
@@ -68,9 +117,37 @@ class AppRule {
     return trimmed.isNotEmpty ? trimmed : process.trim();
   }
 
+  ({String host, int port})? get parsedChainServer =>
+      parseAppChainServer(chainServer);
+
+  bool get hasValidChain =>
+      enabled && chainEnabled && parsedChainServer != null;
+
+  String get chainProxyName => 'AppChain-$id';
+
   String get effectiveTarget {
     if (!enabled) {
       return RuleTarget.DIRECT.value;
+    }
+    if (hasValidChain) {
+      return chainProxyName;
+    }
+    final trimmed = target.trim();
+    return trimmed.isEmpty ? RuleTarget.DIRECT.value : trimmed;
+  }
+
+  String get effectiveTargetLabel {
+    if (!enabled) {
+      return RuleTarget.DIRECT.value;
+    }
+    final chain = parsedChainServer;
+    if (chainEnabled && chain != null) {
+      final base = target.trim();
+      final endpoint = '${chain.host}:${chain.port}';
+      if (base.isEmpty || base.toUpperCase() == RuleTarget.DIRECT.value) {
+        return endpoint;
+      }
+      return '$base → $endpoint';
     }
     final trimmed = target.trim();
     return trimmed.isEmpty ? RuleTarget.DIRECT.value : trimmed;
@@ -81,6 +158,8 @@ class AppRule {
     process,
     target,
     effectiveTarget,
+    effectiveTargetLabel,
+    chainServer,
   ];
 
   Rule toClashRule() {
@@ -95,6 +174,28 @@ class AppRule {
     );
   }
 
+  Map<String, dynamic>? toChainProxyConfig(Set<String> availableOutbounds) {
+    if (!hasValidChain) {
+      return null;
+    }
+    final parsed = parsedChainServer!;
+    final baseTarget = target.trim();
+    final useDialer =
+        baseTarget.isNotEmpty &&
+        baseTarget.toUpperCase() != RuleTarget.DIRECT.value &&
+        availableOutbounds.contains(baseTarget);
+    return {
+      'name': chainProxyName,
+      'type': chainType == 'http' ? 'http' : 'socks5',
+      'server': parsed.host,
+      'port': parsed.port,
+      if (chainUsername.trim().isNotEmpty) 'username': chainUsername.trim(),
+      if (chainPassword.trim().isNotEmpty) 'password': chainPassword.trim(),
+      'udp': true,
+      if (useDialer) 'dialer-proxy': baseTarget,
+    };
+  }
+
   AppRule copyWith({
     int? id,
     String? name,
@@ -103,6 +204,11 @@ class AppRule {
     AppRuleMatchType? matchType,
     String? target,
     bool? enabled,
+    bool? chainEnabled,
+    String? chainType,
+    String? chainServer,
+    String? chainUsername,
+    String? chainPassword,
   }) {
     return AppRule(
       id: id ?? this.id,
@@ -112,6 +218,11 @@ class AppRule {
       matchType: matchType ?? this.matchType,
       target: target ?? this.target,
       enabled: enabled ?? this.enabled,
+      chainEnabled: chainEnabled ?? this.chainEnabled,
+      chainType: chainType ?? this.chainType,
+      chainServer: chainServer ?? this.chainServer,
+      chainUsername: chainUsername ?? this.chainUsername,
+      chainPassword: chainPassword ?? this.chainPassword,
     );
   }
 
@@ -123,6 +234,11 @@ class AppRule {
     'matchType': matchType.name,
     'target': target,
     'enabled': enabled,
+    'chainEnabled': chainEnabled,
+    'chainType': chainType,
+    'chainServer': chainServer,
+    'chainUsername': chainUsername,
+    'chainPassword': chainPassword,
   };
 
   factory AppRule.fromJson(Map<String, Object?> json) {
@@ -136,6 +252,11 @@ class AppRule {
       matchType: AppRuleMatchType.parse(json['matchType']),
       target: (json['target'] as String?) ?? RuleTarget.DIRECT.value,
       enabled: (json['enabled'] as bool?) ?? true,
+      chainEnabled: (json['chainEnabled'] as bool?) ?? false,
+      chainType: (json['chainType'] as String?) ?? 'socks5',
+      chainServer: (json['chainServer'] as String?) ?? '',
+      chainUsername: (json['chainUsername'] as String?) ?? '',
+      chainPassword: (json['chainPassword'] as String?) ?? '',
     );
   }
 
@@ -149,10 +270,27 @@ class AppRule {
         other.iconPath == iconPath &&
         other.matchType == matchType &&
         other.target == target &&
-        other.enabled == enabled;
+        other.enabled == enabled &&
+        other.chainEnabled == chainEnabled &&
+        other.chainType == chainType &&
+        other.chainServer == chainServer &&
+        other.chainUsername == chainUsername &&
+        other.chainPassword == chainPassword;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, process, iconPath, matchType, target, enabled);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    process,
+    iconPath,
+    matchType,
+    target,
+    enabled,
+    chainEnabled,
+    chainType,
+    chainServer,
+    chainUsername,
+    chainPassword,
+  );
 }

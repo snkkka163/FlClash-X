@@ -4134,4 +4134,70 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get browseLocalApp => 'ローカルアプリを参照';
+
+  @override
+  String get pollingPolicy => 'ポーリング間隔';
+
+  @override
+  String get pollingOff => '一時停止（手動）';
+
+  @override
+  String get polling2s => '2秒ごと（高速）';
+
+  @override
+  String get polling5s => '5秒ごと（標準）';
+
+  @override
+  String get polling15s => '15秒ごと（バランス）';
+
+  @override
+  String get polling30s => '30秒ごと（省電力）';
+
+  @override
+  String get stabilityStable => '安定';
+
+  @override
+  String get stabilityGood => '良好';
+
+  @override
+  String get stabilityUnstable => '不安定';
+
+  @override
+  String get ipClean => 'クリーンIP';
+
+  @override
+  String get ipNormal => '通常IP';
+
+  @override
+  String get ipRisky => 'リスクIP';
+
+  @override
+  String get ipChecking => 'IP確認中';
+
+  @override
+  String get chainedProxy => 'チェーンプロキシ';
+
+  @override
+  String get enableChainedProxy => 'チェーンプロキシを有効化';
+
+  @override
+  String get chainedProxyDesc => '対象ノードを経由し、この上流住宅IPプロキシから接続します';
+
+  @override
+  String get proxyProtocol => 'プロトコル';
+
+  @override
+  String get proxyHostPort => 'ホスト:ポート';
+
+  @override
+  String get inputProxyHostPort => '例: 1.2.3.4:1080';
+
+  @override
+  String get invalidHostPort => '有効な ホスト:ポート を入力してください';
+
+  @override
+  String get proxyAccount => 'プロキシアカウント';
+
+  @override
+  String get proxyPassword => 'プロキシパスワード';
 }
