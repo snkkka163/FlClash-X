@@ -1024,9 +1024,9 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
 
   Future<void> _pickInstalledApp() async {
     if (system.isAndroid) {
-      final picked = await showNestedSheet<Package>(
+      final picked = await BaseNavigator.push<Package>(
         context,
-        builder: (_) => const _InstalledAppPickerSheet(),
+        const _InstalledAppPickerSheet(),
       );
       if (picked == null || !mounted) {
         return;
@@ -1039,9 +1039,9 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
       });
       return;
     }
-    final picked = await showNestedSheet<DesktopInstalledApp>(
+    final picked = await BaseNavigator.push<DesktopInstalledApp>(
       context,
-      builder: (_) => const _DesktopInstalledAppPickerSheet(),
+      const _DesktopInstalledAppPickerSheet(),
     );
     if (picked == null || !mounted) {
       return;
@@ -1067,16 +1067,14 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
       _matchType = AppRuleMatchType.processName;
       _processController.text = p.basename(filePath);
       _iconPath = filePath;
-      if (_nameController.text.trim().isEmpty) {
-        _nameController.text = p.basenameWithoutExtension(filePath);
-      }
+      _nameController.text = p.basenameWithoutExtension(filePath);
     });
   }
 
   Future<void> _pickRecentApp(List<_RecentApp> recentApps) async {
-    final picked = await showNestedSheet<_RecentApp>(
+    final picked = await BaseNavigator.push<_RecentApp>(
       context,
-      builder: (_) => _RecentAppPickerSheet(apps: recentApps),
+      _RecentAppPickerSheet(apps: recentApps),
     );
     if (picked == null || !mounted) {
       return;
@@ -1092,9 +1090,7 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
       _iconPath = picked.processPath.isNotEmpty
           ? picked.processPath
           : picked.process;
-      if (_nameController.text.trim().isEmpty) {
-        _nameController.text = picked.label;
-      }
+      _nameController.text = picked.label;
     });
   }
 
@@ -1321,23 +1317,70 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
       children: [
         generateSection(
           items: [
-            ListItem(
-              leading: const GlyphIcon(AppGlyphs.appsList),
-              title: Text(appLocalizations.selectFromInstalledApps),
-              onTap: _pickInstalledApp,
+            if (_processController.text.trim().isNotEmpty)
+              DecorationListItem(
+                leading: PackageIcon(
+                  packageName: _iconPath.trim().isNotEmpty
+                      ? _iconPath.trim()
+                      : _processController.text.trim(),
+                  size: 44,
+                ),
+                title: Text(
+                  _nameController.text.trim().isNotEmpty
+                      ? _nameController.text.trim()
+                      : _processController.text.trim(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.body.of(context, emphasized: true),
+                ),
+                subtitle: Text(
+                  _processController.text.trim(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.listCaptionStyle.toJetBrainsMono,
+                ),
+                trailing: TonalChip(
+                  label: _enabled
+                      ? _resolvedBaseTarget
+                      : RuleTarget.DIRECT.value,
+                  color: (_enabled
+                          ? context.colorScheme.primary
+                          : context.colorScheme.success)
+                      .opacity15,
+                  foregroundColor: _enabled
+                      ? context.colorScheme.primary
+                      : context.colorScheme.success,
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  TonalButton(
+                    size: TonalButtonSize.compact,
+                    glyph: AppGlyphs.appsList,
+                    label: appLocalizations.selectFromInstalledApps,
+                    onPressed: _pickInstalledApp,
+                  ),
+                  if (system.isDesktop)
+                    TonalButton(
+                      size: TonalButtonSize.compact,
+                      glyph: AppGlyphs.profiles,
+                      label: appLocalizations.browseLocalApp,
+                      onPressed: _browseLocalApp,
+                    ),
+                  if (recentApps.isNotEmpty)
+                    TonalButton(
+                      size: TonalButtonSize.compact,
+                      glyph: AppGlyphs.requests,
+                      label: appLocalizations.selectFromRecentApps,
+                      onPressed: () => _pickRecentApp(recentApps),
+                    ),
+                ],
+              ),
             ),
-            if (system.isDesktop)
-              ListItem(
-                leading: const GlyphIcon(AppGlyphs.profiles),
-                title: Text(appLocalizations.browseLocalApp),
-                onTap: _browseLocalApp,
-              ),
-            if (recentApps.isNotEmpty)
-              ListItem(
-                leading: const GlyphIcon(AppGlyphs.requests),
-                title: Text(appLocalizations.selectFromRecentApps),
-                onTap: () => _pickRecentApp(recentApps),
-              ),
           ],
         ),
         generateSection(
@@ -1391,9 +1434,7 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
                   ...TextInputLimits.limit(TextInputLimits.rule),
                 ],
                 onChanged: (_) {
-                  if (_attempted) {
-                    setState(() {});
-                  }
+                  setState(() {});
                 },
                 onFieldSubmitted: (_) => _handleSubmit(),
               ),
@@ -1404,6 +1445,9 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
                 controller: _nameController,
                 hintText: appLocalizations.inputAppName,
                 inputFormatters: TextInputLimits.limit(TextInputLimits.name),
+                onChanged: (_) {
+                  setState(() {});
+                },
                 onFieldSubmitted: (_) => _handleSubmit(),
               ),
             ),
