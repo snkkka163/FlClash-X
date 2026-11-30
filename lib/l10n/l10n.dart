@@ -7561,6 +7561,8 @@ abstract class AppLocalizations {
   String get customNode;
 
   String get inputNodeName;
+
+  String get browseLocalApp;
 }
 
 class _AppLocalizationsDelegate

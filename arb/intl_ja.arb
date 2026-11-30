@@ -1251,5 +1251,6 @@
   "selectFromRecentApps": "最近の接続アプリから選択",
   "enableAppRule": "ノードルーティングを有効化",
   "customNode": "カスタムノード",
-  "inputNodeName": "ノードまたはグループ名を入力"
+  "inputNodeName": "ノードまたはグループ名を入力",
+  "browseLocalApp": "ローカルアプリを参照"
 }

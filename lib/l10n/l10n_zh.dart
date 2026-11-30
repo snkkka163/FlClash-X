@@ -4084,4 +4084,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get inputNodeName => '输入节点或策略组名称';
+
+  @override
+  String get browseLocalApp => '浏览本地程序 (.exe)';
 }

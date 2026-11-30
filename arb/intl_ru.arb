@@ -1251,5 +1251,6 @@
   "selectFromRecentApps": "Выбрать недавнее приложение",
   "enableAppRule": "Включить маршрутизацию через узел",
   "customNode": "Свой узел",
-  "inputNodeName": "Введите имя узла или группы"
+  "inputNodeName": "Введите имя узла или группы",
+  "browseLocalApp": "Выбрать локальную программу"
 }

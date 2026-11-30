@@ -24,6 +24,7 @@ class AppRule {
   final int id;
   final String name;
   final String process;
+  final String iconPath;
   final AppRuleMatchType matchType;
   final String target;
   final bool enabled;
@@ -32,6 +33,7 @@ class AppRule {
     required this.id,
     this.name = '',
     required this.process,
+    this.iconPath = '',
     this.matchType = AppRuleMatchType.processName,
     required this.target,
     this.enabled = true,
@@ -40,6 +42,7 @@ class AppRule {
   factory AppRule.create({
     String name = '',
     required String process,
+    String iconPath = '',
     AppRuleMatchType matchType = AppRuleMatchType.processName,
     required String target,
     bool enabled = true,
@@ -48,6 +51,7 @@ class AppRule {
       id: snowflake.id,
       name: name,
       process: process,
+      iconPath: iconPath,
       matchType: matchType,
       target: target,
       enabled: enabled,
@@ -56,6 +60,11 @@ class AppRule {
 
   String get displayName {
     final trimmed = name.trim();
+    return trimmed.isNotEmpty ? trimmed : process.trim();
+  }
+
+  String get iconId {
+    final trimmed = iconPath.trim();
     return trimmed.isNotEmpty ? trimmed : process.trim();
   }
 
@@ -90,6 +99,7 @@ class AppRule {
     int? id,
     String? name,
     String? process,
+    String? iconPath,
     AppRuleMatchType? matchType,
     String? target,
     bool? enabled,
@@ -98,6 +108,7 @@ class AppRule {
       id: id ?? this.id,
       name: name ?? this.name,
       process: process ?? this.process,
+      iconPath: iconPath ?? this.iconPath,
       matchType: matchType ?? this.matchType,
       target: target ?? this.target,
       enabled: enabled ?? this.enabled,
@@ -108,6 +119,7 @@ class AppRule {
     'id': id,
     'name': name,
     'process': process,
+    'iconPath': iconPath,
     'matchType': matchType.name,
     'target': target,
     'enabled': enabled,
@@ -120,6 +132,7 @@ class AppRule {
       id: id,
       name: (json['name'] as String?) ?? '',
       process: (json['process'] as String?) ?? '',
+      iconPath: (json['iconPath'] as String?) ?? '',
       matchType: AppRuleMatchType.parse(json['matchType']),
       target: (json['target'] as String?) ?? RuleTarget.DIRECT.value,
       enabled: (json['enabled'] as bool?) ?? true,
@@ -133,6 +146,7 @@ class AppRule {
         other.id == id &&
         other.name == name &&
         other.process == process &&
+        other.iconPath == iconPath &&
         other.matchType == matchType &&
         other.target == target &&
         other.enabled == enabled;
@@ -140,5 +154,5 @@ class AppRule {
 
   @override
   int get hashCode =>
-      Object.hash(id, name, process, matchType, target, enabled);
+      Object.hash(id, name, process, iconPath, matchType, target, enabled);
 }

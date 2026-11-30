@@ -1437,5 +1437,6 @@
   "selectFromRecentApps": "Select recent app",
   "enableAppRule": "Enable node routing",
   "customNode": "Custom node",
-  "inputNodeName": "Enter node or group name"
+  "inputNodeName": "Enter node or group name",
+  "browseLocalApp": "Browse local executable"
 }

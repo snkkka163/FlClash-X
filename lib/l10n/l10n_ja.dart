@@ -4131,4 +4131,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inputNodeName => 'ノードまたはグループ名を入力';
+
+  @override
+  String get browseLocalApp => 'ローカルアプリを参照';
 }

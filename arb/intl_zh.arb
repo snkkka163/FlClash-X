@@ -1251,5 +1251,6 @@
   "selectFromRecentApps": "从近期连接应用选择",
   "enableAppRule": "启用节点路由",
   "customNode": "自定义节点",
-  "inputNodeName": "输入节点或策略组名称"
+  "inputNodeName": "输入节点或策略组名称",
+  "browseLocalApp": "浏览本地程序 (.exe)"
 }

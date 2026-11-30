@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/installed_apps.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/features.dart';
 import 'package:fl_clash/models/models.dart';
@@ -10,6 +12,7 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 const _appRuleItemHeight = 76.0;
 const _customNodeOption = '';
@@ -182,7 +185,7 @@ class _AppRuleItem extends StatelessWidget {
           start: context.listInsets.leading,
           end: context.listInsets.trailing - Switch.edgeInset,
         ),
-        leading: PackageIcon(packageName: rule.process, size: 40),
+        leading: PackageIcon(packageName: rule.iconId, size: 40),
         title: Row(
           children: [
             Expanded(
@@ -241,6 +244,7 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
   late final TextEditingController _customNodeController;
   late AppRuleMatchType _matchType;
   late String _target;
+  late String _iconPath;
   late bool _enabled;
   bool _attempted = false;
 
@@ -259,6 +263,7 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
     );
     _matchType = rule?.matchType ?? AppRuleMatchType.processName;
     _target = isKnown ? initialTarget : _customNodeOption;
+    _iconPath = rule?.iconPath ?? '';
     _enabled = rule?.enabled ?? true;
   }
 
@@ -337,18 +342,52 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
   }
 
   Future<void> _pickInstalledApp() async {
-    final picked = await showNestedSheet<Package>(
+    if (system.isAndroid) {
+      final picked = await showNestedSheet<Package>(
+        context,
+        builder: (_) => const _InstalledAppPickerSheet(),
+      );
+      if (picked == null || !mounted) {
+        return;
+      }
+      setState(() {
+        _matchType = AppRuleMatchType.processName;
+        _processController.text = picked.packageName;
+        _iconPath = picked.packageName;
+        _nameController.text = picked.label;
+      });
+      return;
+    }
+    final picked = await showNestedSheet<DesktopInstalledApp>(
       context,
-      builder: (_) => const _InstalledAppPickerSheet(),
+      builder: (_) => const _DesktopInstalledAppPickerSheet(),
     );
     if (picked == null || !mounted) {
       return;
     }
     setState(() {
       _matchType = AppRuleMatchType.processName;
-      _processController.text = picked.packageName;
+      _processController.text = picked.processName;
+      _iconPath = picked.executablePath;
+      _nameController.text = picked.name;
+    });
+  }
+
+  Future<void> _browseLocalApp() async {
+    final file = await FilePicker.pickFile(
+      type: system.isWindows ? FileType.custom : FileType.any,
+      allowedExtensions: system.isWindows ? const ['exe'] : null,
+    );
+    final filePath = file?.path;
+    if (filePath == null || filePath.isEmpty || !mounted) {
+      return;
+    }
+    setState(() {
+      _matchType = AppRuleMatchType.processName;
+      _processController.text = p.basename(filePath);
+      _iconPath = filePath;
       if (_nameController.text.trim().isEmpty) {
-        _nameController.text = picked.label;
+        _nameController.text = p.basenameWithoutExtension(filePath);
       }
     });
   }
@@ -369,6 +408,9 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
         _matchType = AppRuleMatchType.processPath;
         _processController.text = picked.processPath;
       }
+      _iconPath = picked.processPath.isNotEmpty
+          ? picked.processPath
+          : picked.process;
       if (_nameController.text.trim().isEmpty) {
         _nameController.text = picked.label;
       }
@@ -414,6 +456,7 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
         ? AppRule.create(
             name: name,
             process: process,
+            iconPath: _iconPath,
             matchType: _matchType,
             target: resolvedTarget,
             enabled: _enabled,
@@ -421,6 +464,7 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
         : existing.copyWith(
             name: name,
             process: process,
+            iconPath: _iconPath,
             matchType: _matchType,
             target: resolvedTarget,
             enabled: _enabled,
@@ -450,23 +494,27 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
       onSave: _handleSubmit,
       error: issue?.message,
       children: [
-        if (system.isAndroid || recentApps.isNotEmpty)
-          generateSection(
-            items: [
-              if (system.isAndroid)
-                ListItem(
-                  leading: const GlyphIcon(AppGlyphs.appsList),
-                  title: Text(appLocalizations.selectFromInstalledApps),
-                  onTap: _pickInstalledApp,
-                ),
-              if (recentApps.isNotEmpty)
-                ListItem(
-                  leading: const GlyphIcon(AppGlyphs.requests),
-                  title: Text(appLocalizations.selectFromRecentApps),
-                  onTap: () => _pickRecentApp(recentApps),
-                ),
-            ],
-          ),
+        generateSection(
+          items: [
+            ListItem(
+              leading: const GlyphIcon(AppGlyphs.appsList),
+              title: Text(appLocalizations.selectFromInstalledApps),
+              onTap: _pickInstalledApp,
+            ),
+            if (system.isDesktop)
+              ListItem(
+                leading: const GlyphIcon(AppGlyphs.profiles),
+                title: Text(appLocalizations.browseLocalApp),
+                onTap: _browseLocalApp,
+              ),
+            if (recentApps.isNotEmpty)
+              ListItem(
+                leading: const GlyphIcon(AppGlyphs.requests),
+                title: Text(appLocalizations.selectFromRecentApps),
+                onTap: () => _pickRecentApp(recentApps),
+              ),
+          ],
+        ),
         generateSection(
           title: appLocalizations.basicInfo,
           footer: appLocalizations.appRuleDesc,
@@ -573,6 +621,107 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _DesktopInstalledAppPickerSheet extends StatefulWidget {
+  const _DesktopInstalledAppPickerSheet();
+
+  @override
+  State<_DesktopInstalledAppPickerSheet> createState() =>
+      _DesktopInstalledAppPickerSheetState();
+}
+
+class _DesktopInstalledAppPickerSheetState
+    extends State<_DesktopInstalledAppPickerSheet> {
+  var _query = SearchQuery('');
+  var _loading = true;
+  var _apps = const <DesktopInstalledApp>[];
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadApps());
+  }
+
+  Future<void> _loadApps({bool forceRefresh = false}) async {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+      });
+    }
+    final apps = await DesktopInstalledApps.load(forceRefresh: forceRefresh);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _apps = apps;
+      _loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final appLocalizations = context.appLocalizations;
+    final apps = _apps
+        .whereMatches(_query, (app) => app.searchFields)
+        .toList();
+    return Scaffold(
+      title: appLocalizations.selectFromInstalledApps,
+      searchState: AppBarSearchState(
+        onSearch: (value) {
+          setState(() {
+            _query = SearchQuery(value);
+          });
+        },
+      ),
+      actions: [
+        IconButton(
+          tooltip: appLocalizations.update,
+          onPressed: _loading ? null : () => _loadApps(forceRefresh: true),
+          icon: const GlyphIcon(AppGlyphs.refresh),
+        ),
+      ],
+      body: NullStatusSwitcher(
+        isLoading: _loading,
+        isEmpty: apps.isEmpty,
+        isSearching: _query.isNotEmpty,
+        nullStatus: NullStatus(
+          label: appLocalizations.noData,
+          illustration: NullStatusIllustration.apps,
+        ),
+        child: Builder(
+          builder: (context) => PrismListView(
+            padding: EdgeInsets.only(
+              top: context.contentTopPadding,
+              bottom: context.bottomInset,
+            ),
+            itemExtent: 72,
+            itemCount: apps.length,
+            itemBuilder: (_, index) {
+              final app = apps[index];
+              return ListItem(
+                leading: PackageIcon(
+                  packageName: app.executablePath,
+                  size: 44,
+                ),
+                title: Text(
+                  app.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(
+                  app.processName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                onTap: () => Navigator.of(context).pop(app),
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
 }

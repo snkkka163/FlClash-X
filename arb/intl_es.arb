@@ -1251,5 +1251,6 @@
   "selectFromRecentApps": "Seleccionar aplicación reciente",
   "enableAppRule": "Activar enrutamiento por nodo",
   "customNode": "Nodo personalizado",
-  "inputNodeName": "Introduce el nombre del nodo o grupo"
+  "inputNodeName": "Introduce el nombre del nodo o grupo",
+  "browseLocalApp": "Explorar aplicación local"
 }

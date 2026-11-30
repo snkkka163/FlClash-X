@@ -1251,5 +1251,6 @@
   "selectFromRecentApps": "최근 연결 앱에서 선택",
   "enableAppRule": "노드 라우팅 활성화",
   "customNode": "사용자 지정 노드",
-  "inputNodeName": "노드 또는 그룹 이름 입력"
+  "inputNodeName": "노드 또는 그룹 이름 입력",
+  "browseLocalApp": "로컬 프로그램 찾아보기"
 }

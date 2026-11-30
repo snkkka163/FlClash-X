@@ -4336,4 +4336,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inputNodeName => 'Enter node or group name';
+
+  @override
+  String get browseLocalApp => 'Browse local executable';
 }

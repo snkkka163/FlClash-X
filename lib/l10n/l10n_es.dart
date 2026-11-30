@@ -4383,4 +4383,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inputNodeName => 'Introduce el nombre del nodo o grupo';
+
+  @override
+  String get browseLocalApp => 'Explorar aplicación local';
 }

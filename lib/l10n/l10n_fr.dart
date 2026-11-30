@@ -4386,4 +4386,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get inputNodeName => 'Saisir le nom du nœud ou du groupe';
+
+  @override
+  String get browseLocalApp => 'Parcourir un programme local';
 }

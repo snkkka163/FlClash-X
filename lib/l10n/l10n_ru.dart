@@ -4333,4 +4333,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get inputNodeName => 'Введите имя узла или группы';
+
+  @override
+  String get browseLocalApp => 'Выбрать локальную программу';
 }

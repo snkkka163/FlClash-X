@@ -4209,4 +4209,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get inputNodeName => '노드 또는 그룹 이름 입력';
+
+  @override
+  String get browseLocalApp => '로컬 프로그램 찾아보기';
 }

@@ -2,6 +2,7 @@ import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/ui/icons/app_glyphs.dart';
+import 'package:fl_clash/views/config/app_rules.dart';
 import 'package:fl_clash/views/views.dart';
 
 class Navigation implements NavigationPort {
@@ -39,6 +40,12 @@ class Navigation implements NavigationPort {
         glyph: AppGlyphs.profiles,
         label: PageLabel.profiles,
         builder: (_) => const ProfilesView(),
+      ),
+      NavigationItem(
+        glyph: AppGlyphs.appsList,
+        label: PageLabel.appRules,
+        builder: (_) => const AppRulesView(),
+        modes: [NavigationItemMode.desktop, NavigationItemMode.more],
       ),
       NavigationItem(
         glyph: AppGlyphs.resources,

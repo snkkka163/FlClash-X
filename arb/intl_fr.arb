@@ -1251,5 +1251,6 @@
   "selectFromRecentApps": "Choisir une application récente",
   "enableAppRule": "Activer le routage par nœud",
   "customNode": "Nœud personnalisé",
-  "inputNodeName": "Saisir le nom du nœud ou du groupe"
+  "inputNodeName": "Saisir le nom du nœud ou du groupe",
+  "browseLocalApp": "Parcourir un programme local"
 }
