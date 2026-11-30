@@ -69,11 +69,11 @@ jobs:
       - name: Package macOS ARM64 build
         env:
           FLUTTER_MACOS_ARM64_ONLY: 'true'
-        run: dart tool/package.dart macos -v
+        run: dart tool/package.dart macos --env stable -v
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag || 'v0.9.6-pre.5' }}
           files: ./dist/*.dmg
-          prerelease: true
+          prerelease: false

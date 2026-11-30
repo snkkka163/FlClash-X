@@ -68,7 +68,7 @@ jobs:
           echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
 
       - name: Package Windows build
-        run: dart tool/package.dart windows -v
+        run: dart tool/package.dart windows --env stable -v
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -76,4 +76,4 @@ jobs:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           name: FlClash-X Windows (${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }})
           files: ./dist/*
-          prerelease: true
+          prerelease: false
