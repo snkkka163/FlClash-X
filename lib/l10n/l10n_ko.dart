@@ -4161,4 +4161,52 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get httpConditionTip =>
       '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
+
+  @override
+  String get appRules => '앱 규칙';
+
+  @override
+  String get addAppRule => '앱 규칙 추가';
+
+  @override
+  String get editAppRule => '앱 규칙 편집';
+
+  @override
+  String get appRuleDesc => '켜면 설정된 노드로, 끄면 DIRECT로 직접 연결됩니다';
+
+  @override
+  String get appName => '앱 이름';
+
+  @override
+  String get inputAppName => '표시 이름 (선택 사항)';
+
+  @override
+  String get matchType => '일치 유형';
+
+  @override
+  String get processName => '프로세스 / 패키지 이름';
+
+  @override
+  String get inputProcessName => '예: Chrome 또는 com.example.app';
+
+  @override
+  String get inputProcessPath => '예: /Applications/App.app/Contents/MacOS/App';
+
+  @override
+  String get targetNode => '대상 노드';
+
+  @override
+  String get selectFromInstalledApps => '설치된 앱에서 선택';
+
+  @override
+  String get selectFromRecentApps => '최근 연결 앱에서 선택';
+
+  @override
+  String get enableAppRule => '노드 라우팅 활성화';
+
+  @override
+  String get customNode => '사용자 지정 노드';
+
+  @override
+  String get inputNodeName => '노드 또는 그룹 이름 입력';
 }

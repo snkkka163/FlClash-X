@@ -1235,5 +1235,21 @@
   "selectHttpRequestHint": "这里会显示它的请求、响应和耗时",
   "httpConditionShows": "将筛出 {count} 个请求",
   "httpConditionValuesIn": "当前请求里的{field}",
-  "httpConditionTip": "同一字段的条件满足其一即可，不同字段的都要满足。"
+  "httpConditionTip": "同一字段的条件满足其一即可，不同字段的都要满足。",
+  "appRules": "应用规则",
+  "addAppRule": "添加应用规则",
+  "editAppRule": "编辑应用规则",
+  "appRuleDesc": "开启时默认走已配置节点，关闭时自动直连 (DIRECT)",
+  "appName": "应用名称",
+  "inputAppName": "可选显示名称",
+  "matchType": "匹配方式",
+  "processName": "进程名 / 包名",
+  "inputProcessName": "例如 Chrome 或 com.example.app",
+  "inputProcessPath": "例如 /Applications/App.app/Contents/MacOS/App",
+  "targetNode": "目标节点",
+  "selectFromInstalledApps": "从已安装应用选择",
+  "selectFromRecentApps": "从近期连接应用选择",
+  "enableAppRule": "启用节点路由",
+  "customNode": "自定义节点",
+  "inputNodeName": "输入节点或策略组名称"
 }

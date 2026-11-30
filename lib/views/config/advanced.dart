@@ -15,6 +15,7 @@ import 'package:fl_clash/views/profiles/custom/custom_proxies.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app_rules.dart';
 import 'rules.dart';
 
 class AdvancedConfigView extends ConsumerWidget {
@@ -44,6 +45,11 @@ class AdvancedConfigView extends ConsumerWidget {
         title: Text(appLocalizations.addedRules),
         leading: const GlyphIcon(AppGlyphs.rules),
         widget: const AddedRulesView(),
+      ),
+      ListItem.open(
+        title: Text(appLocalizations.appRules),
+        leading: const GlyphIcon(AppGlyphs.appsList),
+        widget: const AppRulesView(),
       ),
       ListItem.open(
         title: Text(appLocalizations.script),

@@ -116,10 +116,15 @@ class Bootstrap {
       totalTraffic: const Traffic(),
       systemUiOverlayStyle: const SystemUiOverlayStyle(),
     );
+    final appRules = await preferences.getAppRules();
     final appStateOverrides = buildAppStateOverrides(appState);
     final configOverrides = buildConfigOverrides(config);
     final container = ProviderContainer(
-      overrides: [...appStateOverrides, ...configOverrides],
+      overrides: [
+        ...appStateOverrides,
+        ...configOverrides,
+        appRulesProvider.overrideWith(() => AppRulesNotifier(appRules)),
+      ],
     );
     globalState.container = container;
     container

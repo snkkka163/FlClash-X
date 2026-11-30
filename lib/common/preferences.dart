@@ -179,6 +179,39 @@ class Preferences {
     await sharedPreferencesIns?.setString(bootRecordKey, json.encode(record));
   }
 
+  Future<List<AppRule>> getAppRules() async {
+    try {
+      final sharedPreferencesIns = await _store.value;
+      final raw = sharedPreferencesIns?.getString(appRulesKey);
+      if (raw == null || raw.isEmpty) {
+        return const [];
+      }
+      final decoded = json.decode(raw);
+      if (decoded is! List) {
+        return const [];
+      }
+      return [
+        for (final item in decoded)
+          if (item is Map)
+            AppRule.fromJson(Map<String, Object?>.from(item)),
+      ];
+    } catch (e) {
+      commonPrint.log(
+        'getAppRules error ${e.toString()}',
+        logLevel: LogLevel.warning,
+      );
+      return const [];
+    }
+  }
+
+  Future<void> saveAppRules(List<AppRule> rules) async {
+    final sharedPreferencesIns = await _store.value;
+    await sharedPreferencesIns?.setString(
+      appRulesKey,
+      json.encode([for (final rule in rules) rule.toJson()]),
+    );
+  }
+
   Future<void> clearPreferences() async {
     final sharedPreferencesIns = await _store.value;
     await sharedPreferencesIns?.clear();

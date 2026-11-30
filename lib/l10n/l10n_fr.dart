@@ -4338,4 +4338,52 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Les conditions d’un même champ en demandent une seule, celles de champs différents toutes.';
+
+  @override
+  String get appRules => 'Règles d’applications';
+
+  @override
+  String get addAppRule => 'Ajouter une règle d’application';
+
+  @override
+  String get editAppRule => 'Modifier la règle d’application';
+
+  @override
+  String get appRuleDesc => 'Activée, utilise le nœud configuré ; désactivée, utilise DIRECT';
+
+  @override
+  String get appName => 'Nom de l’application';
+
+  @override
+  String get inputAppName => 'Nom d’affichage facultatif';
+
+  @override
+  String get matchType => 'Type de correspondance';
+
+  @override
+  String get processName => 'Nom du processus / paquet';
+
+  @override
+  String get inputProcessName => 'ex. Chrome ou com.example.app';
+
+  @override
+  String get inputProcessPath => 'ex. /Applications/App.app/Contents/MacOS/App';
+
+  @override
+  String get targetNode => 'Nœud cible';
+
+  @override
+  String get selectFromInstalledApps => 'Choisir une application installée';
+
+  @override
+  String get selectFromRecentApps => 'Choisir une application récente';
+
+  @override
+  String get enableAppRule => 'Activer le routage par nœud';
+
+  @override
+  String get customNode => 'Nœud personnalisé';
+
+  @override
+  String get inputNodeName => 'Saisir le nom du nœud ou du groupe';
 }

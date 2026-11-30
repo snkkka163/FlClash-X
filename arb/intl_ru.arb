@@ -1235,5 +1235,21 @@
   "selectHttpRequestHint": "Здесь появятся запрос, ответ и время",
   "httpConditionShows": "Останется запросов: {count}",
   "httpConditionValuesIn": "{field} в списке",
-  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и»."
+  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и».",
+  "appRules": "Правила приложений",
+  "addAppRule": "Добавить правило приложения",
+  "editAppRule": "Изменить правило приложения",
+  "appRuleDesc": "Вкл — через выбранный узел; выкл — напрямую (DIRECT)",
+  "appName": "Название приложения",
+  "inputAppName": "Необязательное отображаемое имя",
+  "matchType": "Тип совпадения",
+  "processName": "Имя процесса / пакета",
+  "inputProcessName": "напр. Chrome или com.example.app",
+  "inputProcessPath": "напр. /Applications/App.app/Contents/MacOS/App",
+  "targetNode": "Целевой узел",
+  "selectFromInstalledApps": "Выбрать установленное приложение",
+  "selectFromRecentApps": "Выбрать недавнее приложение",
+  "enableAppRule": "Включить маршрутизацию через узел",
+  "customNode": "Свой узел",
+  "inputNodeName": "Введите имя узла или группы"
 }
