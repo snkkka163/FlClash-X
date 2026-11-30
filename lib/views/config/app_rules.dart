@@ -1227,11 +1227,81 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
     );
   }
 
+  int? _lookupDelay(
+    String name,
+    List<Group> groups,
+    Map<String, Map<String, int?>> delayData,
+    String defaultTestUrl,
+  ) {
+    if (name.isEmpty || RuleTarget.ruleTargets.contains(name)) {
+      return null;
+    }
+    var resolved = name;
+    String? groupTestUrl;
+    final visited = <String>{};
+    while (visited.add(resolved)) {
+      final group = groups.getGroup(resolved);
+      if (group == null) {
+        break;
+      }
+      groupTestUrl ??= group.testUrl;
+      final now = group.now;
+      if (now == null || now.isEmpty) {
+        break;
+      }
+      resolved = now;
+    }
+    final preferredUrl = (groupTestUrl != null && groupTestUrl.isNotEmpty)
+        ? groupTestUrl
+        : defaultTestUrl;
+    final direct = delayData[preferredUrl]?[resolved] ??
+        delayData[defaultTestUrl]?[resolved];
+    if (direct != null) {
+      return direct;
+    }
+    for (final bucket in delayData.values) {
+      final value = bucket[resolved];
+      if (value != null) {
+        return value;
+      }
+    }
+    return null;
+  }
+
+  String _formatTargetOption(
+    BuildContext context,
+    String value,
+    List<Group> groups,
+    Map<String, Map<String, int?>> delayData,
+    String defaultTestUrl,
+  ) {
+    final appLocalizations = context.appLocalizations;
+    if (value == _customNodeOption) {
+      return appLocalizations.customNode;
+    }
+    final group = groups.getGroup(value);
+    final delay = _lookupDelay(value, groups, delayData, defaultTestUrl);
+    final base = (group?.now != null && group!.now!.isNotEmpty)
+        ? '$value (${group.now})'
+        : value;
+    if (delay == null) {
+      return base;
+    }
+    if (delay <= 0) {
+      return '$base · ${appLocalizations.timeout}';
+    }
+    return '$base · ${delay}ms';
+  }
+
   @override
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final issue = _attempted ? _issue() : null;
     final groups = ref.watch(groupsProvider);
+    final delayData = ref.watch(delayDataSourceProvider);
+    final defaultTestUrl = ref.watch(
+      patchClashConfigProvider.select((state) => state.testUrl),
+    );
     final options = _collectNodeOptions(groups);
     final recentApps = _recentApps();
     final targetValue = options.all.contains(_target)
@@ -1342,9 +1412,13 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
               options: options.all,
               value: targetValue,
               sectionStarts: sectionStarts,
-              textBuilder: (value) => value == _customNodeOption
-                  ? appLocalizations.customNode
-                  : value,
+              textBuilder: (value) => _formatTargetOption(
+                context,
+                value,
+                groups,
+                delayData,
+                defaultTestUrl,
+              ),
               onChanged: (value) {
                 setState(() {
                   _target = value;
