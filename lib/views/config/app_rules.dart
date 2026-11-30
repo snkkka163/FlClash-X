@@ -1022,28 +1022,20 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
     return result;
   }
 
-  Future<void> _pickInstalledApp() async {
-    if (system.isAndroid) {
-      final picked = await BaseNavigator.push<Package>(
-        context,
-        const _InstalledAppPickerSheet(),
-      );
-      if (picked == null || !mounted) {
-        return;
-      }
-      setState(() {
-        _matchType = AppRuleMatchType.processName;
-        _processController.text = picked.packageName;
-        _iconPath = picked.packageName;
-        _nameController.text = picked.label;
-      });
+  void _applyPickedPackage(Package picked) {
+    if (!mounted) {
       return;
     }
-    final picked = await BaseNavigator.push<DesktopInstalledApp>(
-      context,
-      const _DesktopInstalledAppPickerSheet(),
-    );
-    if (picked == null || !mounted) {
+    setState(() {
+      _matchType = AppRuleMatchType.processName;
+      _processController.text = picked.packageName;
+      _iconPath = picked.packageName;
+      _nameController.text = picked.label;
+    });
+  }
+
+  void _applyPickedDesktopApp(DesktopInstalledApp picked) {
+    if (!mounted) {
       return;
     }
     setState(() {
@@ -1052,6 +1044,45 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
       _iconPath = picked.executablePath;
       _nameController.text = picked.name;
     });
+  }
+
+  void _applyPickedRecentApp(_RecentApp picked) {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      if (picked.process.isNotEmpty) {
+        _matchType = AppRuleMatchType.processName;
+        _processController.text = picked.process;
+      } else {
+        _matchType = AppRuleMatchType.processPath;
+        _processController.text = picked.processPath;
+      }
+      _iconPath = picked.processPath.isNotEmpty
+          ? picked.processPath
+          : picked.process;
+      _nameController.text = picked.label;
+    });
+  }
+
+  Future<void> _pickInstalledApp() async {
+    if (system.isAndroid) {
+      final picked = await BaseNavigator.push<Package>(
+        context,
+        _InstalledAppPickerSheet(onSelected: _applyPickedPackage),
+      );
+      if (picked != null) {
+        _applyPickedPackage(picked);
+      }
+      return;
+    }
+    final picked = await BaseNavigator.push<DesktopInstalledApp>(
+      context,
+      _DesktopInstalledAppPickerSheet(onSelected: _applyPickedDesktopApp),
+    );
+    if (picked != null) {
+      _applyPickedDesktopApp(picked);
+    }
   }
 
   Future<void> _browseLocalApp() async {
@@ -1074,24 +1105,14 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
   Future<void> _pickRecentApp(List<_RecentApp> recentApps) async {
     final picked = await BaseNavigator.push<_RecentApp>(
       context,
-      _RecentAppPickerSheet(apps: recentApps),
+      _RecentAppPickerSheet(
+        apps: recentApps,
+        onSelected: _applyPickedRecentApp,
+      ),
     );
-    if (picked == null || !mounted) {
-      return;
+    if (picked != null) {
+      _applyPickedRecentApp(picked);
     }
-    setState(() {
-      if (picked.process.isNotEmpty) {
-        _matchType = AppRuleMatchType.processName;
-        _processController.text = picked.process;
-      } else {
-        _matchType = AppRuleMatchType.processPath;
-        _processController.text = picked.processPath;
-      }
-      _iconPath = picked.processPath.isNotEmpty
-          ? picked.processPath
-          : picked.process;
-      _nameController.text = picked.label;
-    });
   }
 
   ({_AppRuleField field, String message})? _issue() {
@@ -1606,7 +1627,9 @@ class _AppRuleFormState extends ConsumerState<_AppRuleForm> {
 }
 
 class _DesktopInstalledAppPickerSheet extends StatefulWidget {
-  const _DesktopInstalledAppPickerSheet();
+  const _DesktopInstalledAppPickerSheet({required this.onSelected});
+
+  final ValueChanged<DesktopInstalledApp> onSelected;
 
   @override
   State<_DesktopInstalledAppPickerSheet> createState() =>
@@ -1641,6 +1664,12 @@ class _DesktopInstalledAppPickerSheetState
     });
   }
 
+  void _selectApp(DesktopInstalledApp app) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    widget.onSelected(app);
+    Navigator.of(context).pop(app);
+  }
+
   @override
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
@@ -1673,30 +1702,38 @@ class _DesktopInstalledAppPickerSheetState
         ),
         child: Builder(
           builder: (context) => PrismListView(
-            padding: EdgeInsets.only(
-              top: context.contentTopPadding,
-              bottom: context.bottomInset,
+            padding: EdgeInsets.fromLTRB(
+              16,
+              context.contentTopPadding + 12,
+              16,
+              16 + context.bottomInset,
             ),
             itemExtent: 72,
             itemCount: apps.length,
             itemBuilder: (_, index) {
               final app = apps[index];
-              return ListItem(
-                leading: PackageIcon(
-                  packageName: app.executablePath,
-                  size: 44,
+              return ItemPositionProvider(
+                key: ValueKey(app.executablePath),
+                position: ItemPosition.get(index, apps.length),
+                child: DecorationListItem(
+                  leading: PackageIcon(
+                    packageName: app.executablePath,
+                    size: 44,
+                  ),
+                  title: Text(
+                    app.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    app.processName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.listCaptionStyle.toJetBrainsMono,
+                  ),
+                  trailing: const GlyphIcon(AppGlyphs.chevronForward),
+                  onPressed: () => _selectApp(app),
                 ),
-                title: Text(
-                  app.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                subtitle: Text(
-                  app.processName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                onTap: () => Navigator.of(context).pop(app),
               );
             },
           ),
@@ -1707,7 +1744,9 @@ class _DesktopInstalledAppPickerSheetState
 }
 
 class _InstalledAppPickerSheet extends ConsumerStatefulWidget {
-  const _InstalledAppPickerSheet();
+  const _InstalledAppPickerSheet({required this.onSelected});
+
+  final ValueChanged<Package> onSelected;
 
   @override
   ConsumerState<_InstalledAppPickerSheet> createState() =>
@@ -1739,6 +1778,12 @@ class _InstalledAppPickerSheetState
     }
   }
 
+  void _selectPackage(Package package) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    widget.onSelected(package);
+    Navigator.of(context).pop(package);
+  }
+
   @override
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
@@ -1765,30 +1810,38 @@ class _InstalledAppPickerSheetState
         ),
         child: Builder(
           builder: (context) => PrismListView(
-            padding: EdgeInsets.only(
-              top: context.contentTopPadding,
-              bottom: context.bottomInset,
+            padding: EdgeInsets.fromLTRB(
+              16,
+              context.contentTopPadding + 12,
+              16,
+              16 + context.bottomInset,
             ),
             itemExtent: 72,
             itemCount: packages.length,
             itemBuilder: (_, index) {
               final package = packages[index];
-              return ListItem(
-                leading: PackageIcon(
-                  packageName: package.packageName,
-                  size: 44,
+              return ItemPositionProvider(
+                key: ValueKey(package.packageName),
+                position: ItemPosition.get(index, packages.length),
+                child: DecorationListItem(
+                  leading: PackageIcon(
+                    packageName: package.packageName,
+                    size: 44,
+                  ),
+                  title: Text(
+                    package.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    package.packageName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.listCaptionStyle.toJetBrainsMono,
+                  ),
+                  trailing: const GlyphIcon(AppGlyphs.chevronForward),
+                  onPressed: () => _selectPackage(package),
                 ),
-                title: Text(
-                  package.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                subtitle: Text(
-                  package.packageName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                onTap: () => Navigator.of(context).pop(package),
               );
             },
           ),
@@ -1799,9 +1852,13 @@ class _InstalledAppPickerSheetState
 }
 
 class _RecentAppPickerSheet extends StatefulWidget {
-  const _RecentAppPickerSheet({required this.apps});
+  const _RecentAppPickerSheet({
+    required this.apps,
+    required this.onSelected,
+  });
 
   final List<_RecentApp> apps;
+  final ValueChanged<_RecentApp> onSelected;
 
   @override
   State<_RecentAppPickerSheet> createState() => _RecentAppPickerSheetState();
@@ -1809,6 +1866,12 @@ class _RecentAppPickerSheet extends StatefulWidget {
 
 class _RecentAppPickerSheetState extends State<_RecentAppPickerSheet> {
   var _query = SearchQuery('');
+
+  void _selectRecent(_RecentApp app) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    widget.onSelected(app);
+    Navigator.of(context).pop(app);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1834,9 +1897,11 @@ class _RecentAppPickerSheetState extends State<_RecentAppPickerSheet> {
         ),
         child: Builder(
           builder: (context) => PrismListView(
-            padding: EdgeInsets.only(
-              top: context.contentTopPadding,
-              bottom: context.bottomInset,
+            padding: EdgeInsets.fromLTRB(
+              16,
+              context.contentTopPadding + 12,
+              16,
+              16 + context.bottomInset,
             ),
             itemExtent: 72,
             itemCount: apps.length,
@@ -1845,21 +1910,27 @@ class _RecentAppPickerSheetState extends State<_RecentAppPickerSheet> {
               final iconId = app.processPath.isNotEmpty
                   ? app.processPath
                   : app.process;
-              return ListItem(
-                leading: PackageIcon(packageName: iconId, size: 44),
-                title: Text(
-                  app.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              return ItemPositionProvider(
+                key: ValueKey(iconId),
+                position: ItemPosition.get(index, apps.length),
+                child: DecorationListItem(
+                  leading: PackageIcon(packageName: iconId, size: 44),
+                  title: Text(
+                    app.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: app.processPath.isNotEmpty
+                      ? Text(
+                          app.processPath,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.listCaptionStyle.toJetBrainsMono,
+                        )
+                      : null,
+                  trailing: const GlyphIcon(AppGlyphs.chevronForward),
+                  onPressed: () => _selectRecent(app),
                 ),
-                subtitle: app.processPath.isNotEmpty
-                    ? Text(
-                        app.processPath,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      )
-                    : null,
-                onTap: () => Navigator.of(context).pop(app),
               );
             },
           ),
