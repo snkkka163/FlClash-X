@@ -2,18 +2,17 @@
 
 <img src="assets/images/icon.png" alt="FlClash" width="88">
 
-# FlClash
+# FlClash-X
 
-A multi-platform proxy client based on ClashMeta. Simple to use, open source and ad-free.
+An enhanced multi-platform proxy client based on [FlClash](https://github.com/chen08209/FlClash) and ClashMeta (mihomo), featuring **per-app routing rules, live speed/stability/IP cleanliness telemetry, and per-app chained residential proxies**.
 
 **English** · [简体中文](README_zh_CN.md)
 
-[![Release](https://img.shields.io/github/v/release/chen08209/FlClash?style=flat-square&label=release)](https://github.com/chen08209/FlClash/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/chen08209/FlClash/total?style=flat-square&logo=github)](https://github.com/chen08209/FlClash/releases)
-[![License](https://img.shields.io/github/license/chen08209/FlClash?style=flat-square)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-channel-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/FlClash)
+[![Release](https://img.shields.io/github/v/release/snkkka163/FlClash-X?style=flat-square&label=release)](https://github.com/snkkka163/FlClash-X/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/snkkka163/FlClash-X/total?style=flat-square&logo=github)](https://github.com/snkkka163/FlClash-X/releases)
+[![License](https://img.shields.io/github/license/snkkka163/FlClash-X?style=flat-square)](LICENSE)
 
-[Website](https://chen08209.github.io/FlClash) · [Download](#download) · [Changelog](CHANGELOG.md) · [Build from source](#build-from-source)
+[Download](#download) · [App Rules](#app-rules-flclash-x) · [Changelog](CHANGELOG.md) · [Build from source](#build-from-source)
 
 </div>
 
@@ -23,6 +22,18 @@ A multi-platform proxy client based on ClashMeta. Simple to use, open source and
     <img alt="FlClash dashboard on a MacBook and a phone" src="snapshots/preview.png" width="92%">
   </picture>
 </p>
+
+## App Rules (FlClash-X)
+
+<p align="center">
+  <img alt="FlClash-X App Rules" src="snapshots/app_rules.png" width="92%">
+</p>
+
+- **Per-app routing with one-click toggle**: Dedicated root sidebar entry; when enabled, routes through the configured node or group; when off, routes `DIRECT` automatically with higher priority than profile rules.
+- **Installed app discovery**: Browse installed apps on Windows, macOS, Linux, and Android without launching them first, pick local `.exe` files, or select from recent connections with native app icons.
+- **Live speed, stability & IP cleanliness**: Displays real-time per-app download/upload speed, latency & connection stability, and outbound IP cleanliness badges (tap for full IP quality details), with a configurable polling policy.
+- **Per-app chained residential proxy**: Configure an upstream SOCKS5/HTTP proxy (`host:port`, account, password) per app via `dialer-proxy`, with separate first-hop and `1st → Chain` latency indicators plus built-in connection test buttons.
+- **Target picker with latency**: Node dropdown displays tested node latencies and active proxy group members.
 
 ## Features
 
@@ -40,8 +51,7 @@ A multi-platform proxy client based on ClashMeta. Simple to use, open source and
 
 ## Download
 
-Get the latest build from [GitHub Releases](https://github.com/chen08209/FlClash/releases/latest), or open the
-[website](https://chen08209.github.io/FlClash#download), which picks the right file for your device.
+Get the latest Windows and macOS ARM64 builds from [GitHub Releases](https://github.com/snkkka163/FlClash-X/releases).
 
 | Platform | Packages | Notes |
 | --- | --- | --- |
@@ -52,7 +62,7 @@ Get the latest build from [GitHub Releases](https://github.com/chen08209/FlClash
 
 <p>
   <a href="https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
-  <a href="https://github.com/chen08209/FlClash/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
+  <a href="https://github.com/snkkka163/FlClash-X/releases"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
 </p>
 
 **Homebrew**

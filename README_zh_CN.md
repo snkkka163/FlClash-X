@@ -2,18 +2,17 @@
 
 <img src="assets/images/icon.png" alt="FlClash" width="88">
 
-# FlClash
+# FlClash-X
 
-基于 ClashMeta 的多平台代理客户端，简单易用，开源无广告。
+基于 [FlClash](https://github.com/chen08209/FlClash) 与 ClashMeta（mihomo）的多平台代理客户端增强版，新增**应用级分流规则、实时速度/稳定性/IP 纯净度监控与单应用链式住宅 IP 代理**。
 
 [English](README.md) · **简体中文**
 
-[![Release](https://img.shields.io/github/v/release/chen08209/FlClash?style=flat-square&label=release)](https://github.com/chen08209/FlClash/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/chen08209/FlClash/total?style=flat-square&logo=github)](https://github.com/chen08209/FlClash/releases)
-[![License](https://img.shields.io/github/license/chen08209/FlClash?style=flat-square)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-channel-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/FlClash)
+[![Release](https://img.shields.io/github/v/release/snkkka163/FlClash-X?style=flat-square&label=release)](https://github.com/snkkka163/FlClash-X/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/snkkka163/FlClash-X/total?style=flat-square&logo=github)](https://github.com/snkkka163/FlClash-X/releases)
+[![License](https://img.shields.io/github/license/snkkka163/FlClash-X?style=flat-square)](LICENSE)
 
-[官网](https://chen08209.github.io/FlClash/zh) · [下载](#下载) · [更新日志](CHANGELOG.md) · [从源码构建](#从源码构建)
+[下载](#下载) · [应用规则](#应用规则-flclash-x-新增) · [更新日志](CHANGELOG.md) · [从源码构建](#从源码构建)
 
 </div>
 
@@ -23,6 +22,18 @@
     <img alt="FlClash 在 MacBook 与手机上的仪表盘" src="snapshots/preview.png" width="92%">
   </picture>
 </p>
+
+## 应用规则（FlClash-X 新增）
+
+<p align="center">
+  <img alt="FlClash-X 应用规则界面" src="snapshots/app_rules.png" width="92%">
+</p>
+
+- **应用级分流与一键开关**：主侧边栏内置「应用规则」独立入口；开启开关按已配置节点或策略组代理，关闭开关自动直连（`DIRECT`），规则优先级高于订阅普通规则。
+- **免启动拉取应用列表**：支持直接扫描 Windows / macOS / Linux / Android 已安装应用、浏览本地 `.exe` 程序或从近期连接中快速选入，并展示原生应用图标。
+- **实时速度、稳定性与 IP 纯净度**：每条规则实时展示对应应用的上下行速率、节点延迟与连接稳定性、出口 IP 纯净度（点击可查看完整 IP 质量详情），并支持自定义轮询策略。
+- **单应用链式代理（住宅 IP 上层链）**：支持以 `主机:端口`、代理账号与密码为单个应用配置 SOCKS5 / HTTP 上层链式代理，实时展示一级节点与「一级→链式」分段延迟，并在编辑页提供基础节点与链式节点双测试连接按钮。
+- **节点下拉延迟显示**：选择目标节点时直接显示各节点延迟与策略组当前选中节点。
 
 ## 功能
 
@@ -37,8 +48,7 @@
 
 ## 下载
 
-从 [GitHub Releases](https://github.com/chen08209/FlClash/releases/latest) 获取最新版本，或打开
-[官网](https://chen08209.github.io/FlClash/zh#download)，它会自动为你的设备选好安装包。
+从 [GitHub Releases](https://github.com/snkkka163/FlClash-X/releases) 获取最新 Windows / macOS ARM64 安装包。
 
 | 平台 | 安装包 | 说明 |
 | --- | --- | --- |
@@ -49,7 +59,7 @@
 
 <p>
   <a href="https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
-  <a href="https://github.com/chen08209/FlClash/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
+  <a href="https://github.com/snkkka163/FlClash-X/releases"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
 </p>
 
 **Homebrew**
